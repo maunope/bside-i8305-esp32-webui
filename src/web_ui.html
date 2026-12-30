@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BSIDE I8305 Lab Supply</title>
+<style>
+  :root {
+    --bg: #070a0f;
+    --panel: #101620;
+    --panel2: #161f2d;
+    --border: #233044;
+    --border-hi: #364966;
+    --text: #e6edf5;
+    --muted: #7f92ad;
+    --vcol: #fbbf24;
+    --icol: #38bdf8;
+    --pcol: #34d399;
+    --ecol: #a78bfa;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --ok: #22c55e;
+    --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 14px;
+    background: radial-gradient(circle at top right, #111b2b 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px; padding: 10px 14px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { margin: 0; font-size: 1.08rem; letter-spacing: 0.06em; font-weight: 800; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .hdr-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .badge {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    letter-spacing: 0.06em; background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.cv { background: rgba(251,191,36,0.16); border-color: var(--vcol); color: var(--vcol); }
+  .badge.cc { background: rgba(56,189,248,0.16); border-color: var(--icol); color: var(--icol); }
+  .badge.on { background: rgba(34,197,94,0.16); border-color: var(--ok); color: var(--ok); }
+  .badge.fault { background: rgba(239,68,68,0.22); border-color: var(--danger); color: #fecaca; }
+
+  .lang-switch {
+    display: inline-flex; background: #090d14; border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+  }
+  .lang-switch button {
+    border: none; border-radius: 0; padding: 5px 9px; font-size: 0.75rem;
+    background: transparent; color: var(--muted);
+  }
+  .lang-switch button.active { background: var(--accent); color: #fff; }
+
+  /* Protection Alert Banner */
+  .alert-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 18px; margin-bottom: 12px; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(185,28,28,0.34), rgba(127,29,29,0.28));
+    border: 2px solid var(--danger);
+    box-shadow: 0 0 24px rgba(239,68,68,0.32);
+    animation: pulseBorder 1.4s infinite;
+  }
+  .alert-banner.show { display: flex; flex-wrap: wrap; }
+  @keyframes pulseBorder {
+    0%,100% { box-shadow: 0 0 18px rgba(239,68,68,0.28); }
+    50% { box-shadow: 0 0 30px rgba(239,68,68,0.62); }
+  }
+  .alert-left { display: flex; align-items: center; gap: 12px; }
+  .alert-icon {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(239,68,68,0.25); border: 1px solid var(--danger);
+    display: flex; align-items: center; justify-content: center; color: #fecaca;
+  }
+  .alert-title { font-size: 1.05rem; font-weight: 800; color: #fecaca; letter-spacing: 0.04em; }
+  .alert-desc { font-size: 0.86rem; color: #fca5a5; margin-top: 2px; }
+
+  .warn-banner {
+    display: none; align-items: center; gap: 10px;
+    padding: 10px 14px; margin-bottom: 12px; border-radius: 10px;
+    background: rgba(245,158,11,0.14); border: 1px solid var(--warn); color: #fde68a;
+    font-size: 0.86rem; font-weight: 600;
+  }
+  .warn-banner.show { display: flex; }
+
+  /* Telemetry Meters */
+  .meters {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 14px;
+  }
+  @media (max-width: 960px) { .meters { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .meters { grid-template-columns: 1fr; } }
+
+  .meter {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; position: relative; overflow: hidden;
+  }
+  .meter::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .meter.v::before { background: var(--vcol); }
+  .meter.i::before { background: var(--icol); }
+  .meter.p::before { background: var(--pcol); }
+  .meter.e::before { background: var(--ecol); }
+  .m-top { display: flex; justify-content: space-between; align-items: center; }
+  .m-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.09em; font-weight: 700; }
+  .m-val {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 2.35rem; font-weight: 800; line-height: 1.15; margin: 4px 0 6px;
+  }
+  .meter.v .m-val { color: var(--vcol); text-shadow: 0 0 18px rgba(251,191,36,0.18); }
+  .meter.i .m-val { color: var(--icol); text-shadow: 0 0 18px rgba(56,189,248,0.18); }
+  .meter.p .m-val { color: var(--pcol); text-shadow: 0 0 18px rgba(52,211,153,0.18); }
+  .meter.e .m-val { color: var(--ecol); font-size: 1.65rem; padding-top: 6px; }
+  .bar-track { height: 5px; background: #090d14; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .bar-fill { height: 100%; width: 0%; transition: width 0.25s; }
+  .meter.v .bar-fill { background: var(--vcol); }
+  .meter.i .bar-fill { background: var(--icol); }
+  .meter.p .bar-fill { background: var(--pcol); }
+  .m-sub { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .m-sub strong { color: var(--text); font-family: ui-monospace, Menlo, monospace; }
+
+  /* Main layout */
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 0.82rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+
+  /* Master Output Button */
+  .out-wrap { display: flex; gap: 8px; margin-bottom: 14px; }
+  .btn-out {
+    flex: 1; padding: 14px; border-radius: 10px; border: 2px solid var(--ok);
+    background: rgba(34,197,94,0.14); color: #86efac;
+    font-size: 1.05rem; font-weight: 800; letter-spacing: 0.08em; cursor: pointer;
+    transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-out:hover { background: rgba(34,197,94,0.24); }
+  .btn-out.active {
+    border-color: var(--danger); background: rgba(239,68,68,0.22); color: #fecaca;
+    box-shadow: 0 0 22px rgba(239,68,68,0.28);
+  }
+
+  .ctrl-group {
+    background: #0c1119; border: 1px solid #1d2838; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin-bottom: 6px; color: var(--muted); }
+  .ctrl-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+
+  input[type=number], input[type=text], input[type=password], select {
+    background: #070a0f; color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 9px; font-size: 0.92rem;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  input[type=number]:focus, input[type=text]:focus { outline: none; border-color: var(--accent); }
+  input[type=range] { width: 100%; margin: 7px 0 2px; accent-color: var(--accent); cursor: pointer; }
+
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  button:hover { border-color: var(--border-hi); background: #1d283a; }
+  button.primary { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+  button.primary:hover { background: #2563eb; }
+  button.danger { background: #991b1b; border-color: #dc2626; color: #fff; }
+  button.warn { background: #92400e; border-color: #d97706; color: #fef3c7; }
+  button.sm { padding: 4px 8px; font-size: 0.76rem; }
+  button.icon-btn { display: inline-flex; align-items: center; gap: 5px; }
+
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .preset {
+    padding: 9px 6px; text-align: center; background: #0c1119;
+    border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+    transition: border-color 0.12s, transform 0.08s;
+  }
+  .preset:hover { border-color: var(--vcol); transform: translateY(-1px); }
+  .preset strong { display: block; color: var(--vcol); font-size: 0.94rem; font-family: ui-monospace, monospace; }
+  .preset span { font-size: 0.74rem; color: var(--icol); }
+  .preset small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+  /* Main 3-Tab Bar */
+  .main-nav {
+    display: flex; gap: 6px; margin-bottom: 14px; padding: 5px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .main-nav button {
+    flex: 1; padding: 10px 12px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .main-nav button.active {
+    background: var(--panel2); border-color: var(--border-hi); color: var(--text);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+  }
+  .main-pane { display: none; }
+  .main-pane.active { display: block; }
+  .arb-note {
+    font-size: 0.76rem; color: var(--muted); line-height: 1.35;
+    background: #090d14; border-left: 3px solid var(--vcol);
+    padding: 6px 9px; border-radius: 0 6px 6px 0; margin-bottom: 8px;
+  }
+
+  /* Tabs inside right panel */
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .tab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 6px 10px; }
+  .tab.active { background: var(--panel2); border-color: var(--border-hi); color: var(--text); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Chart */
+  .chart-wrap { position: relative; }
+  canvas {
+    width: 100%; height: 250px; display: block;
+    background: #070a0f; border: 1px solid var(--border); border-radius: 8px;
+    cursor: crosshair;
+  }
+  .chart-tip {
+    position: absolute; top: 8px; right: 10px; pointer-events: none;
+    background: rgba(16,22,32,0.92); border: 1px solid var(--border-hi);
+    border-radius: 6px; padding: 4px 8px; font-size: 0.76rem;
+    font-family: ui-monospace, Menlo, monospace; display: none;
+  }
+  .legend { display: flex; gap: 10px; font-size: 0.78rem; margin-top: 8px; color: var(--muted); flex-wrap: wrap; align-items: center; }
+  .trace-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: 0.76rem; }
+  .trace-btn.off { opacity: 0.4; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Event log */
+  .evlog {
+    background: #070a0f; border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; height: 110px; overflow-y: auto;
+    font-family: ui-monospace, Menlo, monospace; font-size: 0.76rem; line-height: 1.45;
+  }
+  .ev-err { color: #fca5a5; }
+  .ev-ok { color: #86efac; }
+  .ev-info { color: #93c5fd; }
+
+  details summary { cursor: pointer; color: var(--muted); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; }
+  progress { width: 100%; height: 12px; margin-top: 6px; }
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; background: #162032;
+    border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  .spin {
+    display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px;
+    border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%;
+    animation: sp 0.7s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  button:disabled { opacity: 0.38; cursor: not-allowed; }
+  button.dirty {
+    background: #d97706 !important; border-color: #fbbf24 !important; color: #fff !important;
+    box-shadow: 0 0 16px rgba(251,191,36,0.65);
+    animation: pulseDirty 1.1s infinite;
+  }
+  @keyframes pulseDirty {
+    0%,100% { box-shadow: 0 0 8px rgba(251,191,36,0.45); }
+    50% { box-shadow: 0 0 22px rgba(251,191,36,0.95); }
+  }
+  .dirty-tag {
+    display: none; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(245,158,11,0.2); border: 1px solid var(--warn); color: #fde68a;
+  }
+  .dirty-tag.show { display: inline-block; }
+  .preset.editing { border-color: var(--accent); background: rgba(59,130,246,0.12); }
+  .big-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #040609; padding: 20px; flex-direction: column; justify-content: space-between;
+  }
+  .big-overlay.show { display: flex; }
+  .big-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .big-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px; my: auto; flex: 1; align-content: center; margin: 16px 0;
+  }
+  .big-box {
+    background: #0b1018; border: 1px solid #1e2a3c; border-radius: 16px;
+    padding: 20px 24px; border-left: 6px solid var(--vcol);
+  }
+  .big-box.i { border-left-color: var(--icol); }
+  .big-box.p { border-left-color: var(--pcol); }
+  .big-lbl { font-size: 0.9rem; letter-spacing: 0.12em; color: var(--muted); font-weight: 700; }
+  .big-num {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums;
+    font-size: clamp(3rem, 9vw, 6.2rem); font-weight: 800; line-height: 1.08; margin: 6px 0;
+  }
+  .big-box.v .big-num { color: var(--vcol); }
+  .big-box.i .big-num { color: var(--icol); }
+  .big-box.p .big-num { color: var(--pcol); }
+  .big-sub { font-size: 1rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .chk { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+
+  /* Rotary Encoder Knobs */
+  .knob-deck { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 540px) { .knob-deck { grid-template-columns: 1fr; } }
+  .knob-box {
+    background: linear-gradient(180deg, #0e141f 0%, #090d14 100%);
+    border: 1px solid #1e2a3c; border-radius: 12px; padding: 10px 10px 12px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .knob-hdr { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .knob-title { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+  .cf-sw {
+    display: inline-flex; background: #06090e; border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden;
+  }
+  .cf-sw button {
+    border: none; border-radius: 0; padding: 3px 7px; font-size: 0.68rem;
+    font-weight: 700; letter-spacing: 0.04em; background: transparent; color: var(--muted);
+  }
+  .cf-sw button.active { background: #1e293b; color: var(--text); }
+  .knob-box.v .cf-sw button.active { background: rgba(251,191,36,0.22); color: var(--vcol); }
+  .knob-box.i .cf-sw button.active { background: rgba(56,189,248,0.22); color: var(--icol); }
+  .knob-box.ovp .cf-sw button.active { background: rgba(249,115,22,0.24); color: #fb923c; }
+  .knob-box.ocp .cf-sw button.active { background: rgba(244,114,182,0.24); color: #f472b6; }
+  .knob-box.ovp .knob-readout { color: #fb923c; }
+  .knob-box.ocp .knob-readout { color: #f472b6; }
+  .knob-box.locked { opacity: 0.55; pointer-events: none; }
+
+  .knob-svg-wrap {
+    position: relative; width: 152px; height: 152px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    cursor: grab; margin: 2px 0 4px;
+  }
+  .knob-svg-wrap:active { cursor: grabbing; }
+  .knob-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .knob-readout {
+    position: absolute; left: 0; right: 0; bottom: 4px; text-align: center;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums;
+    font-size: 1.05rem; font-weight: 800; pointer-events: none;
+  }
+  .knob-box.v .knob-readout { color: var(--vcol); }
+  .knob-box.i .knob-readout { color: var(--icol); }
+  .knob-live-sub {
+    height: 15px; line-height: 15px; font-size: 0.72rem; font-weight: 700;
+    font-family: ui-monospace, Menlo, monospace; color: #e2e8f0;
+    letter-spacing: 0.03em; margin-bottom: 3px;
+  }
+  .knob-foot { display: flex; gap: 4px; align-items: center; justify-content: center; width: 100%; margin-top: 2px; }
+  .knob-foot input[type=number] { width: 78px; text-align: center; padding: 5px 6px; font-size: 0.88rem; }
+  .knob-foot button { padding: 5px 8px; font-size: 0.8rem; }
+  .knob-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+
+  /* Modern Pill Toggle Switch */
+  .sw-toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .sw-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .sw-track {
+    position: relative; width: 40px; height: 22px; border-radius: 999px;
+    background: #1e293b; border: 1px solid #334155; transition: background 0.18s, border-color 0.18s; flex-shrink: 0;
+  }
+  .sw-thumb {
+    position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: #94a3b8; transition: transform 0.18s, background 0.18s; box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+  }
+  .sw-toggle input:checked + .sw-track { background: rgba(34,197,94,0.28); border-color: var(--ok); }
+  .sw-toggle input:checked + .sw-track .sw-thumb { transform: translateX(18px); background: var(--ok); }
+  .sw-toggle.sm { font-size: 0.68rem; gap: 5px; color: var(--muted); }
+  .sw-toggle.sm .sw-track { width: 30px; height: 16px; }
+  .sw-toggle.sm .sw-thumb { width: 10px; height: 10px; top: 2px; left: 2px; }
+  .sw-toggle.sm input:checked + .sw-track .sw-thumb { transform: translateX(14px); }
+
+  /* Watchdog Alert Banner */
+  .wd-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 16px; margin-bottom: 12px; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(180,83,9,0.34), rgba(153,27,27,0.34));
+    border: 2px solid #f59e0b; box-shadow: 0 0 22px rgba(245,158,11,0.34);
+    animation: pulseBorder 1.4s infinite;
+  }
+  .wd-banner.show { display: flex; flex-wrap: wrap; }
+  .prot-pwr-btn {
+    padding: 2px 7px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em;
+    border-radius: 6px; background: rgba(249,115,22,0.14); border: 1px solid rgba(249,115,22,0.55); color: #fdba74;
+  }
+  .prot-pwr-btn.ocp { background: rgba(244,114,182,0.14); border-color: rgba(244,114,182,0.55); color: #f9a8d4; }
+  .prot-pwr-btn:hover { filter: brightness(1.18); }
+
+  /* Virtual BSIDE I8305 Front Panel (faithful to real instrument) */
+  .fp-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .fp-chassis {
+    width: 100%; max-width: 396px; border-radius: 16px; padding: 14px 16px 18px;
+    background: linear-gradient(165deg, #2b2f36 0%, #1c1f24 45%, #15171b 100%);
+    border: 2px solid #3c424d;
+    box-shadow: 0 22px 48px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.11), inset 0 -2px 6px rgba(0,0,0,0.65);
+    user-select: none; -webkit-user-select: none;
+  }
+  .fp-bezel {
+    background: #060709; border-radius: 10px; padding: 14px 14px 12px;
+    border: 1px solid #2c313a; box-shadow: inset 0 2px 10px rgba(0,0,0,0.9);
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+  .fp-bezel::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(125deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 42%);
+  }
+  .fp-tft {
+    background: #0b0e14; border: 1px solid #1e232c; border-radius: 4px; padding: 8px 11px 7px;
+    font-family: Arial, "Helvetica Neue", Helvetica, Roboto, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  .fp-tft-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2px; }
+  .fp-top-left { display: flex; align-items: baseline; gap: 7px; }
+  .fp-out-tag { font-size: 0.96rem; font-weight: 900; letter-spacing: 0.03em; color: #ff3b30; min-width: 34px; display: inline-block; }
+  .fp-out-tag.cv { color: #22c55e; text-shadow: 0 0 8px rgba(34,197,94,0.45); }
+  .fp-out-tag.cc { color: #facc15; text-shadow: 0 0 8px rgba(250,204,21,0.45); }
+  .fp-out-tag.flt { color: #ffffff; background: #dc2626; padding: 0 4px; border-radius: 2px; }
+  .fp-brand-red { color: #ff3b30; font-weight: 900; font-size: 1.02rem; letter-spacing: 0.04em; }
+  .fp-model-txt { color: #e2e8f0; font-size: 0.82rem; font-weight: 700; }
+
+  .fp-tft-mid { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin: 0 0 5px; }
+  .fp-dc-col { display: flex; flex-direction: column; justify-content: flex-start; padding-top: 2px; min-width: 82px; }
+  .fp-dc { font-size: 2.35rem; font-weight: 900; color: #ffffff; line-height: 0.98; letter-spacing: 0.01em; }
+  .fp-sec { font-size: 0.88rem; font-weight: 700; color: #f1f5f9; margin-top: 4px; letter-spacing: 0.02em; }
+  .fp-read-col { text-align: right; line-height: 1.04; flex: 1; }
+  .fp-v { font-size: 2.2rem; font-weight: 800; color: #ffffff; letter-spacing: -0.01em; }
+  .fp-i { font-size: 2.1rem; font-weight: 800; color: #facc15; letter-spacing: -0.01em; }
+  .fp-w { font-size: 1.05rem; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+
+  .fp-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+  .fp-row { display: grid; grid-template-columns: 70px 1fr 78px; align-items: center; gap: 8px; font-size: 0.98rem; font-weight: 800; }
+  .fp-pill {
+    background: #ef2323; color: #fff; text-align: center; border-radius: 1px;
+    padding: 2px 4px; font-size: 0.82rem; font-weight: 900; letter-spacing: 0.05em;
+  }
+  .fp-pill.set { font-size: 1.02rem; padding: 3px 4px; }
+  .fp-val-w { color: #f8fafc; text-align: right; }
+  .fp-val-y { color: #facc15; text-align: right; }
+  .fp-prot-txt {
+    justify-self: center; padding: 1px 5px;
+    font-family: Arial, "Helvetica Neue", Helvetica, Roboto, sans-serif; font-size: 0.86rem; font-weight: 800;
+    letter-spacing: 0.04em; color: #94a3b8; cursor: help; border-radius: 3px;
+  }
+  .fp-prot-txt.trip { color: #fff; background: #dc2626; animation: pulseDirty 1s infinite; }
+  .fp-tft-foot {
+    text-align: center; font-style: italic; font-weight: 800; font-size: 0.78rem; color: #f8fafc;
+    margin-top: 7px; letter-spacing: 0.03em;
+  }
+
+  .fp-divider { height: 2px; background: linear-gradient(90deg, #0b0d10, #3a404a, #0b0d10); margin: 0 -16px 14px; }
+
+  /* 4-column front keypad grid matching photo */
+  .fp-ctrl-grid {
+    display: grid; grid-template-columns: 52px 1fr 56px 90px;
+    gap: 10px 10px; align-items: center; margin-bottom: 16px;
+  }
+  .fp-col { display: flex; flex-direction: column; gap: 13px; align-items: center; }
+  .fp-key {
+    width: 48px; height: 30px; border-radius: 4px; padding: 0;
+    background: linear-gradient(180deg, #f3f4f6 0%, #d1d5db 100%);
+    color: #111827; border: 1px solid #9ca3af;
+    font-size: 0.82rem; font-weight: 900; line-height: 1.05;
+    box-shadow: 0 3px 0 #4b5563, 0 5px 8px rgba(0,0,0,0.48), inset 0 1px 0 #fff;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    cursor: pointer; transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+  }
+  .fp-key:hover { background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%); border-color: #cbd5e1; }
+  .fp-key:active, .fp-key.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #4b5563, 0 0 12px rgba(56,189,248,0.85);
+    outline: 2px solid #38bdf8;
+  }
+  .fp-key.menu { width: 72px; height: 32px; font-size: 0.8rem; letter-spacing: 0.04em; }
+  .fp-key.smtxt { font-size: 0.66rem; letter-spacing: 0.01em; flex-direction: column; }
+  .fp-key.outkey {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+    color: #fff; border-color: #f87171;
+    box-shadow: 0 3px 0 #7f1d1d, 0 5px 10px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.28);
+    font-size: 0.64rem; line-height: 1.02; flex-direction: column; position: relative;
+  }
+  .fp-key.outkey.is-on {
+    box-shadow: 0 3px 0 #7f1d1d, 0 0 16px rgba(34,197,94,0.75);
+    border-color: #4ade80;
+  }
+
+  /* Blue 4-way D-Pad matching BSIDE I8305 photo */
+  .fp-dpad {
+    display: grid; grid-template-columns: 26px 40px 26px; grid-template-rows: 26px 26px;
+    gap: 5px; align-items: center; justify-items: center; margin-top: 2px;
+  }
+  .fp-dkey {
+    border-radius: 4px; padding: 0; border: 1px solid #0284c7;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #082f49; font-weight: 900; font-size: 0.72rem;
+    box-shadow: 0 3px 0 #075985, 0 4px 7px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.4);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+  .fp-dkey:hover { background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%); }
+  .fp-dkey:active, .fp-dkey.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #075985, 0 0 12px rgba(250,204,21,0.9);
+    outline: 2px solid #facc15;
+  }
+  .fp-dkey.left { grid-column: 1; grid-row: 1 / span 2; width: 24px; height: 42px; }
+  .fp-dkey.up   { grid-column: 2; grid-row: 1; width: 40px; height: 24px; }
+  .fp-dkey.down { grid-column: 2; grid-row: 2; width: 40px; height: 24px; }
+  .fp-dkey.right{ grid-column: 3; grid-row: 1 / span 2; width: 24px; height: 42px; }
+
+  /* Right column: Knurled Rotary Encoder + 5V/2A USB Port */
+  .fp-right-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .fp-encoder-wrap {
+    width: 68px; height: 68px; position: relative; cursor: default;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fp-encoder-sw { display: inline-flex; background: #0c0e12; border: 1px solid #374151; border-radius: 5px; overflow: hidden; }
+  .fp-encoder-sw button { border: none; border-radius: 0; padding: 2px 7px; font-size: 0.64rem; font-weight: 800; background: transparent; color: #9ca3af; }
+  .fp-encoder-sw button.active { background: #1e293b; color: #fbbf24; }
+  .fp-encoder-sw button.active.i { color: #38bdf8; }
+  .fp-usb-lbl { font-size: 0.72rem; font-weight: 800; color: #e5e7eb; letter-spacing: 0.04em; margin-top: 2px; }
+  .fp-usb-port {
+    width: 56px; height: 22px; border-radius: 3px; background: #090b0e;
+    border: 2px solid #9ca3af; box-shadow: inset 0 2px 5px rgba(0,0,0,0.9);
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 2px 4px;
+  }
+  .fp-usb-tongue { height: 6px; background: #e5e7eb; border-radius: 1px; position: relative; }
+  .fp-usb-tongue::after {
+    content: ""; position: absolute; left: 5px; right: 5px; top: 1px; height: 2px;
+    background: repeating-linear-gradient(90deg, #eab308 0 6px, transparent 6px 10px);
+  }
+
+  /* Bottom Section: Rocker Switch + Banana Terminals */
+  .fp-bottom {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    border-top: 2px solid #0e1014; padding-top: 14px;
+  }
+  .fp-rocker {
+    width: 72px; height: 42px; border-radius: 5px; padding: 5px;
+    background: #0d0f12; border: 1px solid #374151; box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .fp-rocker-body {
+    width: 100%; height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #1f242c 0%, #2d333d 52%, #111418 100%);
+    border: 1px solid #4b5563; display: flex; align-items: center; justify-content: space-around;
+    color: #e5e7eb; font-weight: 900; font-size: 0.88rem;
+  }
+  .fp-terms-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .fp-term-signs { display: flex; align-items: center; justify-content: space-between; width: 140px; color: #f3f4f6; font-weight: 900; font-size: 1.1rem; padding: 0 18px; }
+  .fp-terms { display: flex; gap: 26px; align-items: center; }
+  .fp-term {
+    width: 48px; height: 48px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 35% 32%, #4b5563, #111317 70%);
+    border: 4px solid #181b20; box-shadow: 0 6px 12px rgba(0,0,0,0.7), inset 0 2px 3px rgba(255,255,255,0.16);
+    display: flex; align-items: center; justify-content: center; transition: box-shadow 0.2s;
+  }
+  .fp-term.pos { border-color: #dc2626; }
+  .fp-term.live-on { box-shadow: 0 0 16px rgba(34,197,94,0.55), 0 6px 12px rgba(0,0,0,0.7); }
+  .fp-term.pos.live-on { box-shadow: 0 0 18px rgba(239,68,68,0.65), 0 6px 12px rgba(0,0,0,0.7); }
+  .fp-term-hole {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #e5e7eb 0%, #6b7280 42%, #090b0e 78%);
+    border: 2px solid #9ca3af;
+  }
+  .fp-meta-bar {
+    width: 100%; max-width: 396px; display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 12px; font-size: 0.78rem; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="dot" id="connDot"></div>
+      <h1>BSIDE I8305</h1>
+      <span class="badge" id="modelBadge">32V / 5.1A</span>
+    </div>
+    <div class="hdr-right">
+      <span class="badge" id="outBadge">OFF</span>
+      <span class="badge" id="modeBadge">IDLE</span>
+      <span class="badge" id="ipBadge">--</span>
+      <button class="sm icon-btn" onclick="toggleBigDisplay()" data-tip="tipBig"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><span>BIG</span></button>
+      <button class="sm icon-btn" id="soundBtn" onclick="toggleSound()" data-tip="tipSound">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="soundLbl">ON</span>
+      </button>
+      <div class="lang-switch">
+        <button id="langEn" class="active" onclick="setLang('en')">EN</button>
+        <button id="langIt" onclick="setLang('it')">IT</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- High-visibility OVP / OCP / OPP / OTP / SCP Alert Banner -->
+  <div class="alert-banner" id="alertBanner">
+    <div class="alert-left">
+      <div class="alert-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <div class="alert-title" id="alertTitle">PROTEZIONE ATTIVA</div>
+        <div class="alert-desc" id="alertDesc">--</div>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <button class="danger" id="clearFaultBtn" onclick="clearFault()" data-i18n="btnResetFault">Spegni / Reset Allarme</button>
+    </div>
+  </div>
+
+  <!-- High-visibility Config Watchdog Mismatch Banner -->
+  <div class="wd-banner" id="wdBanner">
+    <div class="alert-left">
+      <div class="alert-icon" style="background:rgba(245,158,11,0.22);border-color:#f59e0b;color:#fde68a">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div>
+        <div class="alert-title" style="color:#fde68a" data-i18n="wdTitle">WATCHDOG: DISALLINEAMENTO CONFIGURAZIONE (&gt;2s)</div>
+        <div class="alert-desc" style="color:#fed7aa" id="wdDesc">--</div>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <button class="warn" onclick="clearWd('accept')" data-i18n="btnWdAccept">Accetta valori PSU</button>
+      <button class="primary" onclick="clearWd('reapply')" data-i18n="btnWdReapply">Riapplica config</button>
+    </div>
+  </div>
+
+  <!-- Soft Pre-warning if Vset >= OVP or Iset >= OCP -->
+  <div class="warn-banner" id="warnBanner">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="warnText"></span>
+  </div>
+
+  <!-- 4-Card Telemetry Strip -->
+  <div class="meters">
+    <div class="meter v">
+      <div class="m-top"><span class="m-label" data-i18n="lblVoltage">TENSIONE USCITA</span><span class="m-label" id="vPct">0%</span></div>
+      <div class="m-val" id="vOut">0.00 V</div>
+      <div class="bar-track"><div class="bar-fill" id="vBar"></div></div>
+      <div class="m-sub"><span>SET: <strong id="vSetLbl">0.00 V</strong></span><span>OVP: <strong id="ovpLbl">0.00 V</strong></span></div>
+    </div>
+    <div class="meter i">
+      <div class="m-top"><span class="m-label" data-i18n="lblCurrent">CORRENTE USCITA</span><span class="m-label" id="iPct">0%</span></div>
+      <div class="m-val" id="iOut">0.000 A</div>
+      <div class="bar-track"><div class="bar-fill" id="iBar"></div></div>
+      <div class="m-sub"><span>LIM: <strong id="iSetLbl">0.000 A</strong></span><span>OCP: <strong id="ocpLbl">0.000 A</strong></span></div>
+    </div>
+    <div class="meter p">
+      <div class="m-top"><span class="m-label" data-i18n="lblPower">POTENZA &amp; CARICO</span><span class="m-label" id="resLbl">R: --</span></div>
+      <div class="m-val" id="pOut">0.000 W</div>
+      <div class="bar-track"><div class="bar-fill" id="pBar"></div></div>
+      <div class="m-sub"><span>PEAK: <strong id="pPeakLbl">0.000 W</strong></span><button class="sm" onclick="resetEnergy()" data-i18n="btnReset">Reset</button></div>
+    </div>
+    <div class="meter e">
+      <div class="m-top"><span class="m-label" data-i18n="lblEnergy">ENERGIA &amp; SESSIONE</span><span class="m-label" id="onTimeLbl">00:00:00</span></div>
+      <div class="m-val" id="whVal">0.000 Wh</div>
+      <div class="m-sub"><span id="mahVal"><strong>0.0 mAh</strong></span><span id="statusHexLbl">STAT 0x00</span></div>
+    </div>
+  </div>
+
+  <!-- Main 4-Tab Navigation -->
+  <nav class="main-nav">
+    <button class="active" id="navControl" onclick="openMainTab('mControl', this)" data-i18n="navControl">Controllo</button>
+    <button id="navChart" onclick="openMainTab('mChart', this)" data-i18n="navChart">Grafico &amp; ARB</button>
+    <button id="navFront" onclick="openMainTab('mFront', this)" data-i18n="navFront">Frontale</button>
+    <button id="navConfig" onclick="openMainTab('mConfig', this)" data-i18n="navConfig">Configurazione</button>
+  </nav>
+
+  <!-- TAB 1: CONTROL & NORMAL USE (1 function per row) -->
+  <div class="main-pane active" id="mControl">
+    <!-- Row 1: Output & Voltage/Current Knobs -->
+    <div class="card">
+      <h2>
+        <span data-i18n="hdrControl">Controllo Uscita</span>
+        <label class="chk" data-tip="tipSafe"><input type="checkbox" id="safeChk" checked onchange="setSafe12v(this.checked)"> <span data-i18n="lblSafe">Conferma &gt;12V</span></label>
+      </h2>
+
+      <div class="out-wrap">
+        <button class="btn-out" id="outBtn" onclick="toggleOutput()">ATTIVA USCITA (OFF)</button>
+      </div>
+
+      <div class="knob-bar">
+        <label class="sw-toggle" data-tip="tipAutoApply">
+          <input type="checkbox" id="autoApply" checked onchange="onLiveToggle()">
+          <span class="sw-track"><span class="sw-thumb"></span></span>
+          <span id="liveModeLbl" data-i18n="lblAutoApply">Live (applica subito)</span>
+        </label>
+        <span class="ctrl-row">
+          <span class="dirty-tag" id="viDirtyTag" data-i18n="lblUnapplied">NON APPLICATO</span>
+          <button class="sm" id="cancelAllBtn" style="display:none" onclick="cancelAll()" data-i18n="btnCancel" data-tip="tipCancelVi">Annulla</button>
+          <button class="primary sm" id="applyAllBtn" style="display:none" onclick="applyAll()" data-i18n="btnApplyAll" data-tip="tipApplyVi">Applica</button>
+          <span class="dirty-tag" id="tftDirtyTag" data-i18n="lblTftDesync" data-tip="tipTftDesync">TFT NON ALLINEATO</span>
+          <button class="sm" id="syncTftBtn" onclick="syncTft()" data-i18n="btnSyncTft" data-tip="tipSyncTft">Sync TFT</button>
+        </span>
+      </div>
+
+      <div class="knob-deck" style="margin-bottom:0">
+        <div class="knob-box v">
+          <div class="knob-hdr">
+            <span class="knob-title" data-i18n="lblVShort">TENSIONE</span>
+            <div class="cf-sw">
+              <button id="vCoarse" class="active" onclick="setKnobMode('v','coarse')" data-i18n="lblCoarse">RAPIDO</button>
+              <button id="vFine" onclick="setKnobMode('v','fine')" data-i18n="lblFine">FINE</button>
+            </div>
+          </div>
+          <div class="knob-svg-wrap" id="knobVWrap" ondblclick="toggleKnobMode('v')" data-tip="tipKnob">
+            <svg class="knob-svg" id="knobVSvg" viewBox="0 0 160 160"></svg>
+            <div class="knob-readout" id="vKnobLbl">5.00 V</div>
+          </div>
+          <div class="knob-live-sub" id="vKnobLive"></div>
+          <div class="knob-foot">
+            <button onclick="stepKnob('v', -1)">-</button>
+            <input type="number" id="vIn" step="0.01" min="0" max="32" value="5.00" onkeydown="if(event.key==='Enter')applyAll()" oninput="onInputTyped('v')">
+            <button onclick="stepKnob('v', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="knob-box i">
+          <div class="knob-hdr">
+            <span class="knob-title" data-i18n="lblIShort">CORRENTE</span>
+            <div class="cf-sw">
+              <button id="iCoarse" class="active" onclick="setKnobMode('i','coarse')" data-i18n="lblCoarse">RAPIDO</button>
+              <button id="iFine" onclick="setKnobMode('i','fine')" data-i18n="lblFine">FINE</button>
+            </div>
+          </div>
+          <div class="knob-svg-wrap" id="knobIWrap" ondblclick="toggleKnobMode('i')" data-tip="tipKnob">
+            <svg class="knob-svg" id="knobISvg" viewBox="0 0 160 160"></svg>
+            <div class="knob-readout" id="iKnobLbl">1.000 A</div>
+          </div>
+          <div class="knob-live-sub" id="iKnobLive"></div>
+          <div class="knob-foot">
+            <button onclick="stepKnob('i', -1)">-</button>
+            <input type="number" id="iIn" step="0.001" min="0" max="5.1" value="1.000" onkeydown="if(event.key==='Enter')applyAll()" oninput="onInputTyped('i')">
+            <button onclick="stepKnob('i', 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: OVP / OCP Protections with matching Coarse/Fine Knobs -->
+    <div class="card" id="protGroup">
+      <h2>
+        <span data-i18n="lblProtections">Protezioni OVP / OCP</span>
+        <span class="ctrl-row">
+          <span id="protLockHint" style="display:none;color:var(--warn);font-size:0.78rem" data-i18n="protLocked">Spegni uscita per modificare</span>
+          <button class="sm" id="autoProtBtn" onclick="autoProt()" data-i18n="btnAutoProt" data-tip="tipAutoProt">Auto +10%</button>
+        </span>
+      </h2>
+
+      <div class="arb-note" id="protOnNote" style="border-left-color:#fb923c" data-i18n="protOnNote">Nota: verifica sul pannello fisico che OVP e OCP siano su ON (l'attivazione ON/OFF è solo dal tasto fisico).</div>
+      <div class="knob-deck" style="margin-bottom:0">
+        <div class="knob-box ovp" id="knobOvpBox">
+          <div class="knob-hdr">
+            <span class="knob-title">OVP</span>
+            <span class="ctrl-row" style="gap:6px">
+              <button class="prot-pwr-btn" id="ovpToggleBtn" style="display:none" onclick="toggleProtEnable('ovp')" data-tip="tipOvpToggle">Toggle ON/OFF</button>
+              <div class="cf-sw">
+                <button id="ovpCoarse" class="active" onclick="setKnobMode('ovp','coarse')" data-i18n="lblCoarse">RAPIDO</button>
+                <button id="ovpFine" onclick="setKnobMode('ovp','fine')" data-i18n="lblFine">FINE</button>
+              </div>
+            </span>
+          </div>
+          <div class="knob-svg-wrap" id="knobOvpWrap" ondblclick="toggleKnobMode('ovp')" data-tip="tipKnob">
+            <svg class="knob-svg" id="knobOvpSvg" viewBox="0 0 160 160"></svg>
+            <div class="knob-readout" id="ovpKnobLbl">6.00 V</div>
+          </div>
+          <div class="knob-live-sub" id="ovpKnobLive"></div>
+          <div class="knob-foot">
+            <button onclick="stepKnob('ovp', -1)">-</button>
+            <input type="number" id="ovpIn" step="0.01" min="0" max="33" value="6.00" onkeydown="if(event.key==='Enter')applyAll()" oninput="onInputTyped('ovp')">
+            <button onclick="stepKnob('ovp', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="knob-box ocp" id="knobOcpBox">
+          <div class="knob-hdr">
+            <span class="knob-title">OCP</span>
+            <span class="ctrl-row" style="gap:6px">
+              <button class="prot-pwr-btn ocp" id="ocpToggleBtn" style="display:none" onclick="toggleProtEnable('ocp')" data-tip="tipOcpToggle">Toggle ON/OFF</button>
+              <div class="cf-sw">
+                <button id="ocpCoarse" class="active" onclick="setKnobMode('ocp','coarse')" data-i18n="lblCoarse">RAPIDO</button>
+                <button id="ocpFine" onclick="setKnobMode('ocp','fine')" data-i18n="lblFine">FINE</button>
+              </div>
+            </span>
+          </div>
+          <div class="knob-svg-wrap" id="knobOcpWrap" ondblclick="toggleKnobMode('ocp')" data-tip="tipKnob">
+            <svg class="knob-svg" id="knobOcpSvg" viewBox="0 0 160 160"></svg>
+            <div class="knob-readout" id="ocpKnobLbl">1.500 A</div>
+          </div>
+          <div class="knob-live-sub" id="ocpKnobLive"></div>
+          <div class="knob-foot">
+            <button onclick="stepKnob('ocp', -1)">-</button>
+            <input type="number" id="ocpIn" step="0.001" min="0" max="5.2" value="1.500" onkeydown="if(event.key==='Enter')applyAll()" oninput="onInputTyped('ocp')">
+            <button onclick="stepKnob('ocp', 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Quick Presets (Editable & saved in ESP32 Flash) -->
+    <div class="card">
+      <h2>
+        <span data-i18n="tabPresets">Preset Rapidi</span>
+        <span class="ctrl-row">
+          <button class="sm" id="editPresBtn" onclick="toggleEditPresets()" data-i18n="btnEdit" data-tip="tipEditPres">Modifica</button>
+          <button class="sm" id="resetPresBtn" style="display:none" onclick="resetPresets()" data-i18n="btnResetDef">Default</button>
+        </span>
+      </h2>
+      <div class="presets" id="presetsGrid"></div>
+    </div>
+
+    <!-- Row 4: Auto-Cutoff -->
+    <div class="card">
+      <h2 data-i18n="lblCutoff">Auto-Spegnimento (Carica / Timer)</h2>
+      <div class="ctrl-row" style="gap:16px">
+        <div class="ctrl-row">
+          <label class="chk" data-tip="tipCutI"><input type="checkbox" id="cutIChk"> <span data-i18n="lblCutI">Spegni se I &lt;</span></label>
+          <input type="number" id="cutIVal" value="50" min="5" max="5000" style="width:74px">
+          <span style="font-size:0.8rem;color:var(--muted)">mA</span>
+        </div>
+        <div class="ctrl-row">
+          <label class="chk" data-tip="tipCutT"><input type="checkbox" id="cutTChk"> <span data-i18n="lblCutT">Spegni dopo</span></label>
+          <input type="number" id="cutTVal" value="30" min="1" max="1440" style="width:74px">
+          <span style="font-size:0.8rem;color:var(--muted)" data-i18n="lblMin">min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: VIRTUAL BSIDE I8305 FRONT PANEL -->
+  <div class="main-pane" id="mFront">
+    <div class="fp-stage">
+      <div class="fp-chassis">
+        <!-- Glossy Black TFT Bezel -->
+        <div class="fp-bezel">
+          <div class="fp-tft">
+            <div class="fp-tft-top">
+              <div class="fp-top-left">
+                <span class="fp-out-tag" id="fpOutTag">OFF</span>
+                <span class="fp-brand-red">BSIDE</span>
+                <span class="fp-model-txt" id="fpModel">I8305</span>
+              </div>
+            </div>
+            <div class="fp-tft-mid">
+              <div class="fp-dc-col">
+                <div class="fp-dc">DC</div>
+                <div class="fp-sec" id="fpSec">00000s</div>
+              </div>
+              <div class="fp-read-col">
+                <div class="fp-v" id="fpV">0.00V</div>
+                <div class="fp-i" id="fpI">0.000A</div>
+                <div class="fp-w" id="fpW">0.000W</div>
+              </div>
+            </div>
+            <div class="fp-rows">
+              <div class="fp-row">
+                <span class="fp-pill set">SET</span>
+                <span class="fp-val-w" id="fpSetV">00.00V</span>
+                <span class="fp-val-y" id="fpSetI">0.000A</span>
+              </div>
+              <div class="fp-row">
+                <span class="fp-pill">OVP</span>
+                <span class="fp-val-w" id="fpOvpV">00.00V</span>
+                <span class="fp-prot-txt" id="fpOvpBtn" data-tip="tipFpProtUnknown">---</span>
+              </div>
+              <div class="fp-row">
+                <span class="fp-pill">OCP</span>
+                <span class="fp-val-y" id="fpOcpI">0.000A</span>
+                <span class="fp-prot-txt" id="fpOcpBtn" data-tip="tipFpProtUnknown">---</span>
+              </div>
+            </div>
+            <div class="fp-tft-foot">Programmalbe DC Power Supply</div>
+          </div>
+        </div>
+
+        <div class="fp-divider"></div>
+
+        <!-- Keypad + Knurled Encoder + 5V/2A USB matching BSIDE I8305 layout -->
+        <div class="fp-ctrl-grid">
+          <!-- Col 1: Presets 1, 2, 3 -->
+          <div class="fp-col">
+            <button class="fp-key" data-tmkey="6C" onclick="sendTmKey('6C')">1</button>
+            <button class="fp-key" data-tmkey="6D" onclick="sendTmKey('6D')">2</button>
+            <button class="fp-key" data-tmkey="45" onclick="sendTmKey('45')">3</button>
+          </div>
+
+          <!-- Col 2: MENU + Blue 4-way D-Pad -->
+          <div class="fp-col" style="gap:14px">
+            <button class="fp-key menu" data-tmkey="64" onclick="sendTmKey('64')" data-tip="tipTmMenu">MENU</button>
+            <div class="fp-dpad">
+              <button class="fp-dkey left"  data-tmkey="6E" onclick="sendTmKey('6E')">&#9664;</button>
+              <button class="fp-dkey up"    data-tmkey="74" onclick="sendTmKey('74')">&#9650;</button>
+              <button class="fp-dkey down"  data-tmkey="75" onclick="sendTmKey('75')">&#9660;</button>
+              <button class="fp-dkey right" data-tmkey="76" onclick="sendTmKey('76')">&#9654;</button>
+            </div>
+          </div>
+
+          <!-- Col 3: U/I, OVP/OCP, Red OUT/PUT -->
+          <div class="fp-col">
+            <button class="fp-key" data-tmkey="44" onclick="sendTmKey('44')" data-tip="tipTmUi">U/I</button>
+            <button class="fp-key smtxt" data-tmkey="66" onclick="sendTmKey('66')" data-tip="tipTmOvp"><span>OVP</span><span>OCP</span></button>
+            <button class="fp-key outkey" id="fpOutKey" data-tmkey="65" onclick="fpPressOutput()" data-tip="tipTmOut"><span>OUT</span><span>PUT</span></button>
+          </div>
+
+          <!-- Col 4: Decorative Knurled Rotary Knob + 5V/2A USB -->
+          <div class="fp-right-col">
+            <div class="fp-encoder-wrap" id="fpKnobWrap" data-tip="tipFpKnob">
+              <svg id="fpKnobSvg" viewBox="0 0 80 80" width="68" height="68"></svg>
+            </div>
+            <div class="fp-usb-lbl" style="margin-top:12px">5V/2A</div>
+            <div class="fp-usb-port"><div class="fp-usb-tongue"></div></div>
+          </div>
+        </div>
+
+        <!-- Bottom: Power Rocker Switch & Banana Terminals -->
+        <div class="fp-bottom">
+          <div class="fp-rocker" title="Mains Power Switch">
+            <div class="fp-rocker-body"><span>O</span><span>&#8212;</span></div>
+          </div>
+          <div class="fp-terms-wrap">
+            <div class="fp-term-signs">
+              <span>&#8722;</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e5e7eb" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>+</span>
+            </div>
+            <div class="fp-terms">
+              <div class="fp-term neg" id="fpTermNeg"><div class="fp-term-hole"></div></div>
+              <div class="fp-term pos" id="fpTermPos"><div class="fp-term-hole"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fp-meta-bar" style="justify-content:center">
+        <span id="fpTmStatus" data-i18n="lblFpReady">Tastierino TM1650 attivo (D21/D22)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CHART DISPLAY & ARB GENERATOR -->
+  <div class="main-pane" id="mChart">
+    <div class="card">
+      <h2>
+        <span data-i18n="hdrChart">Grafico Live</span>
+        <span class="ctrl-row">
+          <select id="winSel" onchange="drawChart()" style="padding:4px 8px;font-size:0.78rem" data-tip="tipWin">
+            <option value="60">30s</option>
+            <option value="240" selected>2 min</option>
+            <option value="600">5 min</option>
+            <option value="1800">15 min</option>
+          </select>
+          <button class="sm" id="pauseBtn" onclick="togglePause()" data-i18n="btnPause">Pausa</button>
+          <button class="sm" onclick="clearChart()" data-i18n="btnClear">Pulisci</button>
+          <button class="sm" id="recBtn" onclick="toggleRec()" data-i18n="btnRecStart" data-tip="tipRec">Avvia CSV</button>
+          <button class="sm" onclick="downloadCsv()"><span data-i18n="btnDownload">Scarica CSV</span> (<span id="recCount">0</span>)</button>
+        </span>
+      </h2>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+        <div class="chart-tip" id="chartTip"></div>
+      </div>
+      <div class="legend">
+        <button class="trace-btn" id="trV" onclick="toggleTrace('v')"><i class="sw" style="background:var(--vcol)"></i><span data-i18n="trV">Tensione (V)</span></button>
+        <button class="trace-btn" id="trI" onclick="toggleTrace('i')"><i class="sw" style="background:var(--icol)"></i><span data-i18n="trI">Corrente (A)</span></button>
+        <button class="trace-btn" id="trP" onclick="toggleTrace('p')"><i class="sw" style="background:var(--pcol)"></i><span data-i18n="trP">Potenza (W)</span></button>
+        <span id="scaleInfo" style="margin-left:auto;font-family:monospace;font-size:0.76rem"></span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <h2>
+          <span data-i18n="lblArb">Onde Arbitrarie ARB (max 20 cicli)</span>
+          <span id="arbStatus" style="color:var(--vcol);font-family:monospace">IDLE</span>
+        </h2>
+        <div class="arb-note" data-i18n="arbNote">Nota: profilo DC a gradini (~5 step/s via Modbus) — approssima la forma d'onda per test di carico e rampe, non è un generatore di funzioni.</div>
+        <div class="ctrl-row" style="margin-bottom:8px">
+          <select id="arbMode" onchange="drawArbPreview()" style="flex:1">
+            <option value="0" data-i18n="wRamp">Rampa Lineare</option>
+            <option value="1" data-i18n="wTri">Triangolare</option>
+            <option value="2" data-i18n="wSine">Sinusoide</option>
+            <option value="3" data-i18n="wSquare">Onda Quadra / Pulse</option>
+            <option value="4" data-i18n="wCrank">Car Cranking (12V ISO)</option>
+          </select>
+          <button class="sm" onclick="loadArbPreset(0,12,1,8,1,0)">Sweep</button>
+          <button class="sm" onclick="loadArbPreset(2.7,5.0,1,4,3,3)">Brownout</button>
+          <button class="sm" onclick="loadArbPreset(7.2,14.2,2,6,1,4)">Crank</button>
+        </div>
+        <svg id="arbSvg" viewBox="0 0 360 72" style="width:100%;height:72px;background:#070a0f;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;display:block"></svg>
+        <div class="ctrl-row" style="margin-bottom:8px">
+          <label style="font-size:0.78rem;color:var(--muted)">Vmin</label>
+          <input type="number" id="arbVmin" value="0.0" step="0.1" min="0" max="32" style="width:68px" oninput="drawArbPreview()">
+          <label style="font-size:0.78rem;color:var(--muted)">Vmax</label>
+          <input type="number" id="arbVmax" value="12.0" step="0.1" min="0" max="32" style="width:68px" oninput="drawArbPreview()">
+          <label style="font-size:0.78rem;color:var(--muted)">I(A)</label>
+          <input type="number" id="arbIlim" value="1.0" step="0.1" min="0.05" max="5.1" style="width:64px">
+        </div>
+        <div class="ctrl-row" style="margin-bottom:8px">
+          <label style="font-size:0.78rem;color:var(--muted)" data-i18n="lblPeriod">Periodo(s)</label>
+          <input type="number" id="arbPer" value="10" min="1" max="300" style="width:62px" oninput="drawArbPreview()">
+          <label style="font-size:0.78rem;color:var(--muted)" data-i18n="lblCycles">Cicli</label>
+          <input type="number" id="arbCyc" value="3" min="1" max="20" style="width:56px" oninput="drawArbPreview()">
+          <label class="chk"><input type="checkbox" id="arbOff" checked> <span data-i18n="lblAutoOff">Off a fine</span></label>
+        </div>
+        <div class="bar-track" style="margin-bottom:8px"><div class="bar-fill" id="arbBar" style="background:var(--vcol)"></div></div>
+        <div class="ctrl-row">
+          <button class="primary" id="arbStartBtn" onclick="startArb()" data-i18n="btnStartArb" data-tip="tipArbStart">Avvia Onda</button>
+          <button class="danger" onclick="stopArb(false)" data-i18n="btnStopSeq">Ferma</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2>
+          <span data-i18n="lblEventLog">Registro Eventi</span>
+          <button class="sm" onclick="clearRec()" data-i18n="btnClear">Pulisci</button>
+        </h2>
+        <div class="evlog" id="evLog" style="height:230px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SETTINGS, WI-FI, OTA & MODBUS -->
+  <div class="main-pane" id="mConfig">
+    <div class="card">
+      <h2 data-i18n="lblSafetyPrefs">Sicurezza &amp; Preferenze (salvate in Flash ESP32)</h2>
+      <div class="ctrl-row" style="gap:16px;flex-direction:column;align-items:flex-start">
+        <label class="chk" style="font-size:0.86rem;color:var(--text)" data-tip="tipSafe">
+          <input type="checkbox" id="safeChkCfg" checked onchange="setSafe12v(this.checked)">
+          <span data-i18n="lblSafeCfg">Chiedi conferma prima di attivare l'uscita oltre 12V</span>
+        </label>
+        <label class="chk" style="font-size:0.86rem;color:var(--text)" data-tip="tipTftSyncCfg">
+          <input type="checkbox" id="tftSyncChk" checked onchange="setTftSync(this.checked)">
+          <span data-i18n="lblTftSyncCfg">Abilita avviso TFT non allineato e Sync NRST (BSIDE I8 TFT; disattiva su modelli a 7 segmenti LED)</span>
+        </label>
+        <label class="chk" style="font-size:0.86rem;color:var(--text)" data-tip="tipTmKeyCfg">
+          <input type="checkbox" id="tmKeyChk" onchange="setTmKey(this.checked)">
+          <span data-i18n="lblTmKeyCfg">Abilita tastierino virtuale TM1650 e Sync TFT istantaneo senza reboot (mod D21/D22 + R33 820&#937;-1k&#937;)</span>
+        </label>
+        <label class="chk" style="font-size:0.86rem;color:var(--text)" data-tip="tipWdCfg">
+          <input type="checkbox" id="wdChk" checked onchange="setWd(this.checked)">
+          <span data-i18n="lblWdCfg">Watchdog configurazione: stacca uscita e genera allarme se i valori reali differiscono dai desiderati per &gt;2s (ignora cambi da tastiera fisica)</span>
+        </label>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card" style="margin-bottom:0">
+        <h2 data-i18n="lblOta">Aggiornamento Firmware OTA (.bin)</h2>
+        <div class="ctrl-row" style="margin-bottom:8px">
+          <input type="file" id="otaFile" accept=".bin">
+          <button class="warn" onclick="uploadOta()" data-i18n="btnOta">Carica OTA</button>
+        </div>
+        <progress id="otaProg" value="0" max="100" style="display:none"></progress>
+        <div id="otaMsg" style="font-size:0.82rem;color:var(--muted);margin-bottom:16px"></div>
+
+        <h2 data-i18n="lblWifi">Wi-Fi Casa (fallback AP BSIDE-I8305)</h2>
+        <div class="ctrl-row">
+          <input type="text" id="ssid" placeholder="SSID" style="width:150px">
+          <input type="password" id="pass" placeholder="Password" style="width:150px">
+          <button class="primary" onclick="saveWifi()" data-i18n="btnSaveReboot">Salva e Riavvia</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h2><span>UART / Modbus</span><span id="uartLbl" style="font-family:monospace"></span></h2>
+        <div class="ctrl-row" style="margin-bottom:14px">
+          <button onclick="swapUart()" data-i18n="btnSwap" data-tip="tipSwap">Scambia TX/RX</button>
+          <span class="badge on" data-tip="tipModbus">Modbus TCP :502</span>
+          <span class="badge on" data-tip="tipScpi">SCPI :5025</span>
+        </div>
+        <h2 data-i18n="lblRawReg">Lettura Registro Modbus (Hex)</h2>
+        <div class="ctrl-row" style="margin-bottom:14px">
+          <input type="text" id="rawReg" value="0002" style="width:84px" data-tip="tipRawReg">
+          <button onclick="readRawReg()" data-i18n="btnRead">Leggi</button>
+          <span id="rawOut" style="font-family:monospace;font-size:0.84rem;color:var(--vcol)"></span>
+        </div>
+        <h2 data-i18n="lblEmergReset">Emergenza Hardware (NRST)</h2>
+        <div class="ctrl-row">
+          <button class="danger sm" id="hardResetBtn" onclick="hardResetMcu()" data-i18n="btnHardReset" data-tip="tipHardReset">Hard Reset MCU (NRST)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="big-overlay" id="bigOverlay">
+  <div class="big-top">
+    <div class="brand">
+      <h1 style="font-size:1.3rem">BSIDE I8305</h1>
+      <span class="badge" id="bigModeBadge">IDLE</span>
+      <span class="badge fault" id="bigFaultBadge" style="display:none">PROT</span>
+    </div>
+    <button class="sm" onclick="toggleBigDisplay()">ESC / Close</button>
+  </div>
+  <div class="big-grid">
+    <div class="big-box v"><div class="big-lbl" data-i18n="lblVoltage">TENSIONE USCITA</div><div class="big-num" id="bigV">0.00 V</div><div class="big-sub" id="bigVSub">SET 0.00 V | OVP 0.00 V</div></div>
+    <div class="big-box i"><div class="big-lbl" data-i18n="lblCurrent">CORRENTE USCITA</div><div class="big-num" id="bigI">0.000 A</div><div class="big-sub" id="bigISub">LIM 0.000 A | OCP 0.000 A</div></div>
+    <div class="big-box p"><div class="big-lbl" data-i18n="lblPower">POTENZA &amp; CARICO</div><div class="big-num" id="bigP">0.000 W</div><div class="big-sub" id="bigPSub">0.000 Wh | 0.0 mAh | R: --</div></div>
+  </div>
+  <button class="btn-out" id="bigOutBtn" style="margin-bottom:0;font-size:1.25rem;padding:18px" onclick="toggleOutput()">ATTIVA USCITA (OFF)</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const I18N = {
+  it: {
+    lblVoltage: "TENSIONE USCITA", lblCurrent: "CORRENTE USCITA", lblPower: "POTENZA & CARICO",
+    lblEnergy: "ENERGIA & SESSIONE", hdrControl: "Controllo Uscita", lblSafe: "Conferma >12V",
+    lblVShort: "TENSIONE", lblIShort: "CORRENTE", lblCoarse: "RAPIDO", lblFine: "FINE", lblAutoApply: "Live (applica subito)", lblDeferredMode: "Differito (premi Applica)", btnApplyAll: "Applica", btnSetAll: "Applica V / I", btnSyncTft: "Sync TFT", lblTftDesync: "TFT NON ALLINEATO", lblUnapplied: "NON APPLICATO", confirmUnappliedProt: "Hai modificato OVP/OCP senza applicare ({O}V / {C}A). Vuoi applicare ora prima di accendere l'uscita? (OK = Applica ora e resta OFF, Annulla = Accendi comunque coi vecchi valori)", confirmUnappliedVI: "Hai modificato V/I senza applicare ({V}V / {I}A). Vuoi applicare ora prima di accendere l'uscita?",
+    lblProtections: "Protezioni OVP / OCP", btnSet: "Imposta", btnApply: "Applica", btnCancel: "Annulla", btnReset: "Reset",
+    btnAutoProt: "Auto +10%", protLocked: "Spegni uscita per modificare", protOnNote: "Nota: verifica sul pannello fisico che OVP e OCP siano su ON (oppure abilita TM1650 per controllarli da qui).", btnResetFault: "Spegni / Reset Allarme",
+    wdTitle: "WATCHDOG: DISALLINEAMENTO CONFIGURAZIONE (>2s)", btnWdAccept: "Accetta valori PSU", btnWdReapply: "Riapplica config",
+    lblWdCfg: "Watchdog configurazione: stacca uscita e genera allarme se i valori reali differiscono dai desiderati per >2s (ignora cambi da tastiera fisica)",
+    tipWdCfg: "Confronta costantemente Vset, Iset, OVP, OCP e stato uscita con la configurazione impostata; se resta disallineata per >2s senza una pressione rilevata sulla tastiera fisica TM1650, stacca subito l'uscita",
+    tipOvpToggle: "Invia sequenza U/I -> OVP/OCP -> Su -> U/I (parte sempre da stato noto SET per commutare OVP ON/OFF)",
+    tipOcpToggle: "Invia sequenza U/I -> OVP/OCP x2 -> Su -> U/I (parte sempre da stato noto SET per commutare OCP ON/OFF)",
+    tipFpProtUnknown: "Stato ON/OFF di OVP/OCP non leggibile via Modbus (limite del firmware OEM): mostrato come '---' per non riportare uno stato falso. Usa i tasti OVP/OCP + frecce sul frontale per controllarlo.",
+    tipFpKnob: "Manopola fisica (usa la tab Controllo per regolare V/I con precisione)",
+    lblFpReady: "Tastierino TM1650 attivo (D21/D22)", lblFpDisabled: "Abilita TM1650 in Configurazione per attivare i tasti fisici virtuali",
+    tWdCleared: "Watchdog ripristinato", tWdPhys: "Cambio da tastiera fisica rilevato -> Watchdog sincronizzato",
+    navControl: "Controllo", navFront: "Frontale", navChart: "Grafico & ARB", navConfig: "Configurazione", tabPresets: "Preset Rapidi", tabAuto: "Onde / ARB", arbNote: "Nota: profilo DC a gradini (~5 step/s via Modbus) — approssima la forma d'onda per test di carico e rampe, non è un generatore di funzioni.", tabLog: "Logger & Eventi", lblArb: "Onde Arbitrarie ARB (max 20 cicli)", wRamp: "Rampa Lineare", wTri: "Triangolare", wSine: "Sinusoide", wSquare: "Onda Quadra / Pulse", wCrank: "Car Cranking (12V ISO)", lblPeriod: "Periodo(s)", lblCycles: "Cicli", lblAutoOff: "Off a fine", btnStartArb: "Avvia Onda", warnArbOvp: "Attenzione: il picco dell'onda ({V} V) supera o eguaglia la soglia OVP attuale ({O} V) e farà scattare la protezione OVP! Avviare comunque?", warnArbOcp: "Attenzione: il limite corrente dell'onda ({I} A) supera o eguaglia la soglia OCP attuale ({O} A)! Avviare comunque?",
+    lblCutoff: "Auto-Spegnimento (Carica / Timer)", lblCutI: "Spegni se I <", lblCutT: "Spegni dopo",
+    lblMin: "min", lblSeq: "Sequencer (V, I, sec per riga)", btnStartSeq: "Avvia Sequenza", btnStopSeq: "Ferma",
+    btnRecStart: "Avvia CSV", btnRecStop: "Ferma CSV", btnDownload: "Scarica CSV", btnClear: "Pulisci", btnEdit: "Modifica", btnDone: "Fine", btnResetDef: "Default",
+    lblEventLog: "Registro Eventi", hdrChart: "Grafico Live", btnPause: "Pausa", btnResume: "Riprendi",
+    trV: "Tensione (V)", trI: "Corrente (A)", trP: "Potenza (W)",
+    hdrSys: "Sistema, Wi-Fi, OTA & Modbus Debug", lblSafetyPrefs: "Sicurezza & Preferenze (salvate in Flash ESP32)", lblSafeCfg: "Chiedi conferma prima di attivare l'uscita oltre 12V", lblTftSyncCfg: "Abilita avviso TFT non allineato e Sync NRST (BSIDE I8 TFT; disattiva su modelli LED)", lblTmKeyCfg: "Abilita tastierino virtuale TM1650 e Sync TFT istantaneo senza reboot (mod D21/D22 + R33 820Ω-1kΩ)", lblTmKeypad: "Tastierino Pannello Frontale (TM1650)", lblTmSub: "D21/D22 + R33 820Ω-1kΩ", tSafeSaved: "Preferenza salvata in Flash", lblOta: "Aggiornamento Firmware OTA (.bin)",
+    btnOta: "Carica OTA", lblWifi: "Wi-Fi Casa (fallback AP BSIDE-I8305)", btnSaveReboot: "Salva e Riavvia",
+    btnSwap: "Scambia TX/RX", lblRawReg: "Lettura Registro Modbus (Hex)", btnRead: "Leggi",
+    lblEmergReset: "Emergenza Hardware (NRST)", btnHardReset: "Hard Reset MCU (NRST)",
+    confirmHardReset: "Riavviare la MCU dell'alimentatore tramite impulso NRST? (Solo emergenza, uscita deve essere OFF)",
+    tipHardReset: "Impulso hardware NRST sul pin 4 dell'AT32F421 (solo emergenza; con TM1650 non serve più nell'uso normale)",
+    outOnBtn: "SPEGNI USCITA (ON)", outOffBtn: "ATTIVA USCITA (OFF)", outFaultBtn: "SPEGNI / RESET ALLARME ({F})",
+    confirmHighV: "Attenzione: stai attivando l'uscita a {V} V (>12V). Confermi?", confirmPreset: "Applicare subito il preset {V} V / {I} A?",
+    warnOvp: "Attenzione: Tensione target ({V}V) >= soglia OVP ({O}V). L'uscita potrebbe andare in protezione OVP!",
+    warnOcp: "Attenzione: Limite corrente ({I}A) >= soglia OCP ({O}A). L'uscita potrebbe andare in protezione OCP!",
+    protTitle: "PROTEZIONE INTERVENUTA: ",
+    protDesc: "L'alimentatore ha rilevato una condizione di protezione (reg 0x0002 = {H}). Verifica il carico e le soglie OVP/OCP prima di riattivare.",
+    tOutOn: "Uscita ATTIVATA", tOutOff: "Uscita SPENTA", tSetOk: "Impostato {V}V / {I}A",
+    tProtOk: "OVP {V}V / OCP {I}A salvati e TFT aggiornato!", protSaving: "Salvataggio...", protSyncing: "Sync TFT...", tResetE: "Contatori azzerati",
+    tCutI: "Auto-cutoff: corrente sotto soglia, uscita spenta!", tCutT: "Auto-cutoff: timer scaduto, uscita spenta!",
+    tipBig: "Display gigante a tutto schermo (ESC per chiudere)",
+    tipSound: "Attiva/disattiva segnale acustico su protezione o auto-spegnimento",
+    tipSafe: "Chiede conferma prima di attivare l'uscita oltre 12 V (salvato in Flash ESP32)",
+    tipAutoApply: "Attivo = invia subito V/I mentre giri; Spento = prepara il target con doppio indice LIVE/TARGET fino a Applica",
+    tipApplyVi: "Invia i nuovi setpoint V e I all'alimentatore",
+    tipCancelVi: "Scarta le modifiche e riporta i knob ai valori attuali della PSU",
+    tipTftDesync: "I nuovi valori sono già attivi sulla PSU, ma il firmware OEM non ridisegna la casella SET sul TFT finché non premi Sync TFT (a uscita OFF) o U/I sul pannello",
+    tipTftSyncCfg: "Sui modelli BSIDE I8 TFT mostra il badge TFT NON ALLINEATO e usa il filo NRST per forzare il refresh; disattivalo su modelli a 7 segmenti LED (es. HM305P, eTM-305P) che si aggiornano da soli",
+    tipTmKeyCfg: "Abilita il tastierino virtuale TM1650 (D21=SCL, D22=SDA_MCU, R33=820Ω-1kΩ) e usa U/I per sincronizzare il TFT all'istante senza riavviare anche con uscita ON",
+    tipTmUi: "Simula il tasto fisico U/I (aggiorna il TFT e commuta cursore V/I)",
+    tipTmMenu: "Simula il tasto fisico Menu",
+    tipTmOvp: "Simula il tasto fisico OVP/OCP (usa le frecce Su/Giu per attivare/disattivare)",
+    tipTmOut: "Simula il tasto fisico ON/OFF sul pannello frontale",
+    tipSyncTft: "Forza il ridisegno del display TFT fisico (istantaneo via U/I con mod TM1650, altrimenti via NRST a uscita OFF)",
+    tipKnob: "Trascina il centro per girare, clicca/trascina la corona per saltare al valore, rotella per step, doppio click per RAPIDO/FINE",
+    tipAutoProt: "Imposta OVP e OCP a +10% sopra i valori V/I attuali e applica (solo a uscita OFF)",
+    tipApplyProt: "Salva OVP/OCP sulla PSU e sincronizza il TFT via NRST (solo a uscita OFF)",
+    tipCancelProt: "Annulla le modifiche a OVP/OCP e ripristina i valori attuali della PSU",
+    tipEditPres: "Modifica etichetta, tensione e corrente dei 9 preset (salvati in Flash ESP32)",
+    tipCutI: "Spegne automaticamente l'uscita se la corrente scende sotto soglia (es. fine carica batteria)",
+    tipCutT: "Spegne automaticamente l'uscita allo scadere dei minuti impostati",
+    tipWin: "Finestra temporale visibile sul grafico",
+    tipRec: "Registra i campioni V/I/P/Wh in memoria per esportarli in CSV",
+    tipArbStart: "Avvia profilo DC a gradini (~5 step/s via Modbus, max 20 cicli; stop automatico su OVP/OCP)",
+    tipSwap: "Inverte i pin UART TX/RX dell'ESP32 se i collegamenti su J3 sono invertiti",
+    tipModbus: "Bridge Modbus TCP e RTU-over-TCP attivo sulla porta 502 (Home Assistant, TestController)",
+    tipScpi: "Server SCPI-over-TCP standard IEEE-488.2 sulla porta 5025 (PyVISA, NI-VISA, LabVIEW, nc)",
+    tipRawReg: "Indirizzo esadecimale del registro Modbus da leggere (es. 0002 stato, 0010 Vout, 0030 Vset)"
+  },
+  en: {
+    lblVoltage: "OUTPUT VOLTAGE", lblCurrent: "OUTPUT CURRENT", lblPower: "POWER & LOAD",
+    lblEnergy: "ENERGY & SESSION", hdrControl: "Output Control", lblSafe: "Confirm >12V",
+    lblVShort: "VOLTAGE", lblIShort: "CURRENT", lblCoarse: "COARSE", lblFine: "FINE", lblAutoApply: "Live (apply immediately)", lblDeferredMode: "Deferred (click Apply)", btnApplyAll: "Apply", btnSetAll: "Apply V / I", btnSyncTft: "Sync TFT", lblTftDesync: "TFT OUT OF SYNC", lblUnapplied: "UNAPPLIED", confirmUnappliedProt: "You edited OVP/OCP without applying ({O}V / {C}A). Apply now before enabling output? (OK = Apply now and stay OFF, Cancel = Turn ON with old limits)", confirmUnappliedVI: "You edited V/I without applying ({V}V / {I}A). Apply now before enabling output?",
+    lblProtections: "OVP / OCP Protections", btnSet: "Set", btnApply: "Apply", btnCancel: "Cancel", btnReset: "Reset",
+    btnAutoProt: "Auto +10%", protLocked: "Turn output OFF to edit", protOnNote: "Note: verify on the front panel that OVP and OCP are turned ON (or enable TM1650 to toggle them remotely).", btnResetFault: "Turn Off / Clear Alarm",
+    wdTitle: "WATCHDOG: CONFIG MISMATCH (>2s)", btnWdAccept: "Accept PSU values", btnWdReapply: "Re-apply config",
+    lblWdCfg: "Config Watchdog: cut output & raise alarm if actual values mismatch desired config for >2s (ignores physical keypad edits)",
+    tipWdCfg: "Continuously compares Vset, Iset, OVP, OCP and output state against desired settings; cuts output immediately if mismatched for >2s without a physical TM1650 keypad press",
+    tipOvpToggle: "Sends U/I -> OVP/OCP -> Up -> U/I (always resets to SET first to toggle OVP ON/OFF reliably)",
+    tipOcpToggle: "Sends U/I -> OVP/OCP x2 -> Up -> U/I (always resets to SET first to toggle OCP ON/OFF reliably)",
+    tipFpProtUnknown: "OVP/OCP ON/OFF enable state cannot be read over Modbus (OEM firmware limit): shown as '---' rather than faking a state. Use the front-panel OVP/OCP + arrow keys to control it.",
+    tipFpKnob: "Physical rotary knob (use the Control tab for precision V/I adjustment)",
+    lblFpReady: "TM1650 virtual keypad active (D21/D22)", lblFpDisabled: "Enable TM1650 in Settings to activate front-panel buttons",
+    tWdCleared: "Watchdog cleared", tWdPhys: "Physical keypad edit detected -> Watchdog synced",
+    navControl: "Control", navFront: "Front Panel", navChart: "Chart & ARB", navConfig: "Settings", tabPresets: "Quick Presets", tabAuto: "Wave / ARB", arbNote: "Note: stepped DC profile (~5 steps/s over Modbus) — approximates the waveform shape for load/ramp testing, not a function generator.", tabLog: "Logger & Events", lblArb: "Arbitrary Waveforms ARB (max 20 cycles)", wRamp: "Linear Ramp", wTri: "Triangle", wSine: "Sine Wave", wSquare: "Square / Pulse", wCrank: "Car Cranking (12V ISO)", lblPeriod: "Period(s)", lblCycles: "Cycles", lblAutoOff: "Off at end", btnStartArb: "Start Wave", warnArbOvp: "Warning: waveform peak ({V} V) meets or exceeds current OVP threshold ({O} V) and will trip OVP! Start anyway?", warnArbOcp: "Warning: waveform current limit ({I} A) meets or exceeds current OCP threshold ({O} A)! Start anyway?",
+    lblCutoff: "Auto-Cutoff (Charge / Timer)", lblCutI: "Turn OFF if I <", lblCutT: "Turn OFF after",
+    lblMin: "min", lblSeq: "Sequencer (V, I, sec per line)", btnStartSeq: "Start Sequence", btnStopSeq: "Stop",
+    btnRecStart: "Start CSV", btnRecStop: "Stop CSV", btnDownload: "Download CSV", btnClear: "Clear", btnEdit: "Edit", btnDone: "Done", btnResetDef: "Defaults",
+    lblEventLog: "Event Log", hdrChart: "Live Chart Display", btnPause: "Pause", btnResume: "Resume",
+    trV: "Voltage (V)", trI: "Current (A)", trP: "Power (W)",
+    hdrSys: "System, Wi-Fi, OTA & Modbus Debug", lblSafetyPrefs: "Safety & Preferences (saved in ESP32 Flash)", lblSafeCfg: "Ask confirmation before enabling output above 12V", lblTftSyncCfg: "Enable TFT out-of-sync indicator & NRST sync (BSIDE I8 TFT; disable on 7-segment LED models)", lblTmKeyCfg: "Enable TM1650 Virtual Keypad & Reboot-Free TFT Sync (D21/D22 + R33 820Ω-1kΩ mod)", lblTmKeypad: "Front-Panel Virtual Keypad (TM1650)", lblTmSub: "D21/D22 + R33 820Ω-1kΩ", tSafeSaved: "Preference saved in Flash", lblOta: "OTA Firmware Update (.bin)",
+    btnOta: "Upload OTA", lblWifi: "Home Wi-Fi (AP BSIDE-I8305 fallback)", btnSaveReboot: "Save & Reboot",
+    btnSwap: "Swap TX/RX", lblRawReg: "Raw Modbus Register Read (Hex)", btnRead: "Read",
+    lblEmergReset: "Hardware Emergency (NRST)", btnHardReset: "Hard Reset MCU (NRST)",
+    confirmHardReset: "Reboot the PSU microcontroller via NRST pulse? (Emergency only, output must be OFF)",
+    tipHardReset: "Hardware NRST pulse on AT32F421 Pin 4 (emergency only; not needed in normal use with TM1650)",
+    outOnBtn: "TURN OUTPUT OFF (ON)", outOffBtn: "TURN OUTPUT ON (OFF)", outFaultBtn: "TURN OFF / CLEAR FAULT ({F})",
+    confirmHighV: "Warning: enabling output at {V} V (>12V). Continue?", confirmPreset: "Apply preset {V} V / {I} A now?",
+    warnOvp: "Warning: Target voltage ({V}V) >= OVP limit ({O}V). OVP may trip!",
+    warnOcp: "Warning: Current limit ({I}A) >= OCP limit ({O}A). OCP may trip!",
+    protTitle: "PROTECTION TRIPPED: ",
+    protDesc: "Power supply triggered a protection fault (reg 0x0002 = {H}). Check load and OVP/OCP limits before re-enabling.",
+    tOutOn: "Output ENABLED", tOutOff: "Output DISABLED", tSetOk: "Set {V}V / {I}A",
+    tProtOk: "OVP {V}V / OCP {I}A saved & TFT synced!", protSaving: "Saving...", protSyncing: "Syncing TFT...", tResetE: "Counters reset",
+    tCutI: "Auto-cutoff: current below threshold, output OFF!", tCutT: "Auto-cutoff: timer elapsed, output OFF!",
+    tipBig: "Full-screen big readout display (press ESC to close)",
+    tipSound: "Toggle browser audio beep on protection trip or auto-cutoff",
+    tipSafe: "Ask confirmation before enabling output above 12 V (saved in ESP32 Flash)",
+    tipAutoApply: "Checked = send V/I live while turning; Unchecked = stage target with dual LIVE/TARGET index until Apply",
+    tipApplyVi: "Send staged Voltage and Current setpoints to the power supply",
+    tipCancelVi: "Discard unapplied edits and revert knobs to current PSU values",
+    tipTftDesync: "New values are already active on the PSU, but OEM firmware does not redraw the TFT SET box until you click Sync TFT (output OFF) or press U/I on the panel",
+    tipTftSyncCfg: "On BSIDE I8 TFT models, shows TFT OUT OF SYNC badge and uses the NRST wire to force display redraw; disable on 7-segment LED models (e.g. HM305P, eTM-305P) that refresh natively",
+    tipTmKeyCfg: "Enables the TM1650 virtual front-panel keypad (D21=SCL, D22=SDA_MCU, R33=820Ω-1kΩ) and uses U/I for instant reboot-free TFT refresh even with Output ON",
+    tipTmUi: "Simulate physical U/I key (refreshes TFT and toggles V/I cursor)",
+    tipTmMenu: "Simulate physical Menu key",
+    tipTmOvp: "Simulate physical OVP/OCP key (use Up/Down arrows to enable/disable)",
+    tipTmOut: "Simulate physical front-panel ON/OFF key",
+    tipSyncTft: "Force physical TFT display redraw (instant via U/I with TM1650 mod, otherwise via NRST with output OFF)",
+    tipKnob: "Drag center to dial, click/scrub outer ring to jump, scroll wheel to step, double-click for COARSE/FINE",
+    tipAutoProt: "Set OVP and OCP to +10% above current V/I and apply (output OFF only)",
+    tipApplyProt: "Save OVP/OCP to the PSU and sync the TFT via NRST (output OFF only)",
+    tipCancelProt: "Discard OVP/OCP edits and restore current PSU limits",
+    tipEditPres: "Customize label, voltage and current of the 9 presets (saved in ESP32 Flash)",
+    tipCutI: "Automatically turn output OFF when current drops below threshold (e.g. battery charge end)",
+    tipCutT: "Automatically turn output OFF after the configured minutes",
+    tipWin: "Visible time window on the chart",
+    tipRec: "Record V/I/P/Wh samples in memory for CSV download",
+    tipArbStart: "Start stepped DC profile (~5 steps/s over Modbus, max 20 cycles; auto-abort on OVP/OCP)",
+    tipSwap: "Swap ESP32 UART TX/RX pins if J3 wires are crossed",
+    tipModbus: "Dual-mode Modbus TCP & RTU-over-TCP bridge on port 502 (Home Assistant, TestController)",
+    tipScpi: "Standard IEEE-488.2 SCPI-over-TCP server on port 5025 (PyVISA, NI-VISA, LabVIEW, nc)",
+    tipRawReg: "Hexadecimal Modbus register address to read (e.g. 0002 status, 0010 Vout, 0030 Vset)"
+  }
+};
+
+let lang = localStorage.getItem('bside_lang') || 'en';
+let soundOn = localStorage.getItem('bside_snd') !== '0';
+let vMax = 32.0, iMax = 5.1;
+let psuLive = { vSet: 0, iSet: 0, ovp: 0, ocp: 0 };
+let outState = false, inputsInit = false, chartPaused = false;
+let lastFaultMask = 0;
+let hist = [], recording = false, csvRows = [];
+let showTrace = { v: true, i: true, p: true };
+let seqTimer = null, seqRunning = false;
+let cutTriggered = false, outOnStartMs = 0;
+
+function tr(k) { return (I18N[lang] && I18N[lang][k]) || k; }
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('bside_lang', l);
+  document.getElementById('langIt').className = l === 'it' ? 'active' : '';
+  document.getElementById('langEn').className = l === 'en' ? 'active' : '';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[l][k]) el.textContent = I18N[l][k];
+  });
+  document.querySelectorAll('[data-tip]').forEach(el => {
+    const k = el.getAttribute('data-tip');
+    if (I18N[l][k]) el.title = I18N[l][k];
+  });
+  document.getElementById('pauseBtn').textContent = chartPaused ? tr('btnResume') : tr('btnPause');
+  document.getElementById('recBtn').textContent = recording ? tr('btnRecStop') : tr('btnRecStart');
+  checkWarn();
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem('bside_snd', soundOn ? '1' : '0');
+  document.getElementById('soundLbl').textContent = soundOn ? 'ON' : 'OFF';
+}
+
+let sharedAc = null;
+function unlockAudio() {
+  if (!sharedAc) {
+    try { sharedAc = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (sharedAc && sharedAc.state === 'suspended') sharedAc.resume();
+}
+window.addEventListener('pointerdown', unlockAudio, { passive: true });
+function playBeep(freq, dur) {
+  if (!soundOn) return;
+  try {
+    unlockAudio();
+    if (!sharedAc) return;
+    const o = sharedAc.createOscillator(), g = sharedAc.createGain();
+    o.type = 'square'; o.frequency.value = freq;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(sharedAc.destination);
+    o.start();
+    setTimeout(() => { try { o.stop(); } catch(e){} }, dur);
+  } catch (e) {}
+}
+
+function logEv(msg, cls = 'ev-info') {
+  const el = document.getElementById('evLog');
+  const ts = new Date().toLocaleTimeString();
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = `[${ts}] ${msg}`;
+  el.prepend(d);
+  while (el.children.length > 60) el.removeChild(el.lastChild);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function openMainTab(id, btn) {
+  document.querySelectorAll('.main-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.main-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  if (id === 'mChart') { setTimeout(() => { drawChart(); drawArbPreview(); }, 20); }
+}
+
+function fmtTime(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
+function isViDirty() {
+  if (!inputsInit) return false;
+  const v = parseFloat(document.getElementById('vIn').value || 0);
+  const i = parseFloat(document.getElementById('iIn').value || 0);
+  return Math.abs(v - psuLive.vSet) > 0.005 || Math.abs(i - psuLive.iSet) > 0.0005;
+}
+
+function isProtDirty() {
+  if (!inputsInit) return false;
+  const o = parseFloat(document.getElementById('ovpIn').value || 0);
+  const c = parseFloat(document.getElementById('ocpIn').value || 0);
+  return Math.abs(o - psuLive.ovp) > 0.005 || Math.abs(c - psuLive.ocp) > 0.0005;
+}
+
+function onLiveToggle() {
+  updateDirtyUI();
+}
+
+function updateDirtyUI() {
+  const liveOn = document.getElementById('autoApply').checked;
+  const lbl = document.getElementById('liveModeLbl');
+  if (lbl) lbl.textContent = liveOn ? tr('lblAutoApply') : tr('lblDeferredMode');
+
+  const viDirty = isViDirty();
+  const protAllowed = tmKeyOn || !outState;
+  const protDirty = protAllowed && isProtDirty();
+  const anyDirty = (!liveOn && (viDirty || protDirty)) || (liveOn && !tmKeyOn && protDirty);
+
+  const btn = document.getElementById('applyAllBtn');
+  const cBtn = document.getElementById('cancelAllBtn');
+  const tag = document.getElementById('viDirtyTag');
+  const showApply = !liveOn || (!tmKeyOn && protDirty);
+  btn.style.display = showApply ? 'inline-block' : 'none';
+  btn.disabled = protBusy;
+  btn.classList.toggle('dirty', anyDirty);
+  cBtn.style.display = anyDirty ? 'inline-block' : 'none';
+  tag.classList.toggle('show', anyDirty);
+}
+
+function checkWarn() {
+  const v = parseFloat(document.getElementById('vIn').value || 0);
+  const i = parseFloat(document.getElementById('iIn').value || 0);
+  const ovp = parseFloat(document.getElementById('ovpIn').value || 0);
+  const ocp = parseFloat(document.getElementById('ocpIn').value || 0);
+  const wb = document.getElementById('warnBanner');
+  const wt = document.getElementById('warnText');
+  if (ovp > 0 && v >= ovp) {
+    wt.textContent = tr('warnOvp').replace('{V}', v.toFixed(2)).replace('{O}', ovp.toFixed(2));
+    wb.classList.add('show');
+  } else if (ocp > 0 && i >= ocp) {
+    wt.textContent = tr('warnOcp').replace('{I}', i.toFixed(3)).replace('{O}', ocp.toFixed(3));
+    wb.classList.add('show');
+  } else {
+    wb.classList.remove('show');
+  }
+  updateDirtyUI();
+}
+
+const knobs = {
+  v:   { mode: 'coarse', coarseStep: 0.5, fineStep: 0.01,  dec: 2, unit: 'V', color: '#fbbf24', angle: 0, dragging: false, live: true,  isProt: false, svgId: 'knobVSvg',   wrapId: 'knobVWrap' },
+  i:   { mode: 'coarse', coarseStep: 0.1, fineStep: 0.005, dec: 3, unit: 'A', color: '#38bdf8', angle: 0, dragging: false, live: true,  isProt: false, svgId: 'knobISvg',   wrapId: 'knobIWrap' },
+  ovp: { mode: 'coarse', coarseStep: 0.5, fineStep: 0.01,  dec: 2, unit: 'V', color: '#fb923c', angle: 0, dragging: false, live: true,  isProt: true,  svgId: 'knobOvpSvg', wrapId: 'knobOvpWrap' },
+  ocp: { mode: 'coarse', coarseStep: 0.1, fineStep: 0.005, dec: 3, unit: 'A', color: '#f472b6', angle: 0, dragging: false, live: true,  isProt: true,  svgId: 'knobOcpSvg', wrapId: 'knobOcpWrap' }
+};
+let liveApplyTm = null;
+let liveProtTm = null;
+
+function scheduleLiveApply(isProt) {
+  if (!document.getElementById('autoApply').checked) return;
+  if (isProt) {
+    if (!tmKeyOn) return;
+    clearTimeout(liveProtTm);
+    liveProtTm = setTimeout(() => applyProt(true), 380);
+  } else {
+    clearTimeout(liveApplyTm);
+    liveApplyTm = setTimeout(() => applyVI(), 180);
+  }
+}
+
+function setKnobMode(k, mode) {
+  knobs[k].mode = mode;
+  document.getElementById(k + 'Coarse').className = mode === 'coarse' ? 'active' : '';
+  document.getElementById(k + 'Fine').className = mode === 'fine' ? 'active' : '';
+}
+function toggleKnobMode(k) {
+  setKnobMode(k, knobs[k].mode === 'coarse' ? 'fine' : 'coarse');
+}
+
+function polar(cx, cy, r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+function arcPath(cx, cy, r, a1, a2) {
+  const [x1, y1] = polar(cx, cy, r, a1);
+  const [x2, y2] = polar(cx, cy, r, a2);
+  const large = (a2 - a1) > 180 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+
+function knobMaxVal(k) {
+  return (k === 'v') ? vMax : (k === 'ovp' ? vMax + 1.0 : (k === 'ocp' ? iMax + 0.1 : iMax));
+}
+
+function knobLiveVal(k) {
+  if (k === 'v') return psuLive.vSet;
+  if (k === 'i') return psuLive.iSet;
+  if (k === 'ovp') return psuLive.ovp;
+  return psuLive.ocp;
+}
+
+function renderKnob(k) {
+  const cfg = knobs[k];
+  const val = parseFloat(document.getElementById(k + 'In').value || 0);
+  const liveVal = knobLiveVal(k);
+  const maxVal = knobMaxVal(k);
+  const pct = Math.max(0, Math.min(1, val / Math.max(0.01, maxVal)));
+  const livePct = Math.max(0, Math.min(1, liveVal / Math.max(0.01, maxVal)));
+  const startA = -135, endA = 135;
+  const curA = startA + pct * (endA - startA);
+  const liveA = startA + livePct * (endA - startA);
+  const eps = cfg.dec >= 3 ? 0.0005 : 0.005;
+  const isDiff = inputsInit && Math.abs(val - liveVal) > eps;
+  const svg = document.getElementById(cfg.svgId);
+  const cx = 80, cy = 76;
+
+  let ticks = '';
+  for (let t = 0; t <= 24; t++) {
+    const a = startA + (t / 24) * (endA - startA);
+    const major = (t % 4 === 0);
+    const [x1, y1] = polar(cx, cy, major ? 61 : 63, a);
+    const [x2, y2] = polar(cx, cy, 68, a);
+    const lit = (a <= (isDiff ? liveA : curA) + 0.5);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${lit ? cfg.color : '#283548'}" stroke-width="${major ? 2.2 : 1.2}" stroke-linecap="round"/>`;
+  }
+
+  // Dial rotation uses continuous angle in fine mode or pct angle in coarse mode
+  const capA = (cfg.mode === 'fine') ? cfg.angle : curA;
+  const [ix, iy] = polar(cx, cy, 34, capA);
+  const [ix0, iy0] = polar(cx, cy, 18, capA);
+
+  // Solid arc = actual live value on PSU; dashed white arc + markers = pending target vs live
+  const basePct = isDiff ? livePct : pct;
+  const baseA = isDiff ? liveA : curA;
+  const valArc = basePct > 0.004 ? `<path d="${arcPath(cx, cy, 54, startA, baseA)}" fill="none" stroke="${cfg.color}" stroke-width="5.5" stroke-linecap="round"/>` : '';
+
+  let diffSvg = '';
+  if (isDiff) {
+    const aLo = Math.min(liveA, curA), aHi = Math.max(liveA, curA);
+    if (aHi - aLo > 1.2) {
+      diffSvg += `<path d="${arcPath(cx, cy, 54, aLo, aHi)}" fill="none" stroke="#ffffff" stroke-opacity="0.82" stroke-width="3.6" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+    }
+    // White outer notch = LIVE value currently in PSU
+    const [lx1, ly1] = polar(cx, cy, 48, liveA);
+    const [lx2, ly2] = polar(cx, cy, 61, liveA);
+    diffSvg += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="#070a0f" stroke-width="5" stroke-linecap="round"/>`;
+    diffSvg += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`;
+    // Colored glowing dot on ring = TARGET value being dialed
+    const [tx, ty] = polar(cx, cy, 54, curA);
+    diffSvg += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.6" fill="${cfg.color}" stroke="#ffffff" stroke-width="1.6"/>`;
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="cap_${k}" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#2c3a4f"/>
+        <stop offset="55%" stop-color="#17202e"/>
+        <stop offset="100%" stop-color="#0b1018"/>
+      </radialGradient>
+    </defs>
+    ${ticks}
+    <path d="${arcPath(cx, cy, 54, startA, endA)}" fill="none" stroke="#182231" stroke-width="5.5" stroke-linecap="round"/>
+    ${valArc}
+    ${diffSvg}
+    <circle cx="${cx}" cy="${cy}" r="43" fill="url(#cap_${k})" stroke="#33455e" stroke-width="1.6"/>
+    <circle cx="${cx}" cy="${cy}" r="39" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    <line x1="${ix0.toFixed(1)}" y1="${iy0.toFixed(1)}" x2="${ix.toFixed(1)}" y2="${iy.toFixed(1)}" stroke="${cfg.color}" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="2.6" fill="#fff"/>
+  `;
+  document.getElementById(k + 'KnobLbl').textContent = val.toFixed(cfg.dec) + ' ' + cfg.unit;
+  const subEl = document.getElementById(k + 'KnobLive');
+  if (subEl) subEl.textContent = isDiff ? `LIVE: ${liveVal.toFixed(cfg.dec)} ${cfg.unit}` : '';
+}
+
+function setKnobValue(k, newVal, triggerLive) {
+  const cfg = knobs[k];
+  const maxVal = knobMaxVal(k);
+  const clamped = Math.max(0, Math.min(maxVal, newVal));
+  const el = document.getElementById(k + 'In');
+  el.value = clamped.toFixed(cfg.dec);
+  renderKnob(k);
+  checkWarn();
+  if (triggerLive && cfg.live) scheduleLiveApply(cfg.isProt);
+}
+
+function stepKnob(k, dir) {
+  const cfg = knobs[k];
+  const step = cfg.mode === 'coarse' ? cfg.coarseStep : cfg.fineStep;
+  const cur = parseFloat(document.getElementById(k + 'In').value || 0);
+  cfg.angle += dir * 18;
+  setKnobValue(k, cur + dir * step, true);
+}
+
+function onInputTyped(k) {
+  renderKnob(k);
+  checkWarn();
+  if (document.getElementById('autoApply').checked) {
+    const cfg = knobs[k];
+    if (cfg.isProt) {
+      if (!tmKeyOn) return;
+      clearTimeout(liveProtTm);
+      liveProtTm = setTimeout(() => applyProt(true), 650);
+    } else {
+      clearTimeout(liveApplyTm);
+      liveApplyTm = setTimeout(() => applyVI(), 650);
+    }
+  }
+}
+
+function bindKnob(k) {
+  const wrap = document.getElementById(knobs[k].wrapId);
+  let lastAng = null, accumDeg = 0, ringMode = false;
+
+  function ptrInfo(e) {
+    const r = wrap.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height * 0.475;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    // Angle from 12 o'clock in [-180, +180]
+    let topDeg = ang + 90;
+    if (topDeg > 180) topDeg -= 360;
+    const distSvg = Math.hypot(dx, dy) * (160 / Math.max(1, r.width));
+    return { ang, topDeg, distSvg };
+  }
+
+  function applyRingAngle(topDeg) {
+    // Ignore dead zone directly under the numeric readout (152..180 and -180..-152)
+    if (Math.abs(topDeg) > 152) return false;
+    const pct = Math.max(0, Math.min(1, (topDeg + 135) / 270));
+    const cfg = knobs[k];
+    const maxVal = knobMaxVal(k);
+    const step = cfg.mode === 'coarse' ? cfg.coarseStep : cfg.fineStep;
+    const snapped = Math.round((pct * maxVal) / step) * step;
+    cfg.angle = -135 + pct * 270;
+    setKnobValue(k, snapped, true);
+    return true;
+  }
+
+  wrap.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    wrap.setPointerCapture(e.pointerId);
+    const info = ptrInfo(e);
+    knobs[k].dragging = true;
+    lastAng = info.ang;
+    accumDeg = 0;
+    // Outer ring (r >= 46 in 160x160 viewBox) jumps/scrubs directly to clicked arc value
+    if (info.distSvg >= 46 && Math.abs(info.topDeg) <= 152) {
+      ringMode = true;
+      applyRingAngle(info.topDeg);
+    } else {
+      ringMode = false;
+    }
+  });
+
+  wrap.addEventListener('pointermove', (e) => {
+    if (!knobs[k].dragging) return;
+    e.preventDefault();
+    const info = ptrInfo(e);
+    if (ringMode) {
+      applyRingAngle(info.topDeg);
+      return;
+    }
+    let d = info.ang - lastAng;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    lastAng = info.ang;
+    accumDeg += d;
+    knobs[k].angle += d;
+
+    const degPerStep = knobs[k].mode === 'coarse' ? 8 : 10;
+    const steps = Math.trunc(accumDeg / degPerStep);
+    if (steps !== 0) {
+      accumDeg -= steps * degPerStep;
+      const step = knobs[k].mode === 'coarse' ? knobs[k].coarseStep : knobs[k].fineStep;
+      const cur = parseFloat(document.getElementById(k + 'In').value || 0);
+      setKnobValue(k, cur + steps * step, true);
+    } else {
+      renderKnob(k);
+    }
+  });
+
+  function endDrag() {
+    if (!knobs[k].dragging) return;
+    knobs[k].dragging = false;
+    ringMode = false;
+    if (knobs[k].live && document.getElementById('autoApply').checked) {
+      if (knobs[k].isProt) {
+        if (tmKeyOn) { clearTimeout(liveProtTm); applyProt(true); }
+      } else {
+        clearTimeout(liveApplyTm);
+        applyVI();
+      }
+    }
+  }
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', endDrag);
+
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    stepKnob(k, e.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+}
+
+async function setSafe12v(en) {
+  document.getElementById('safeChk').checked = en;
+  document.getElementById('safeChkCfg').checked = en;
+  const r = await fetch(`/api/prefs?safe12v=${en ? 1 : 0}`);
+  if (r.ok) toast(tr('tSafeSaved'));
+}
+
+async function setTftSync(en) {
+  document.getElementById('tftSyncChk').checked = en;
+  const r = await fetch(`/api/prefs?tftsync=${en ? 1 : 0}`);
+  if (r.ok) { toast(tr('tSafeSaved')); poll(); }
+}
+
+let tmKeyOn = false;
+let lastWdTripped = false;
+let lastWdPhysSync = 0;
+
+async function setTmKey(en) {
+  document.getElementById('tmKeyChk').checked = en;
+  const r = await fetch(`/api/prefs?tmkey=${en ? 1 : 0}`);
+  if (r.ok) { tmKeyOn = en; toast(tr('tSafeSaved')); poll(); }
+}
+
+async function setWd(en) {
+  document.getElementById('wdChk').checked = en;
+  const r = await fetch(`/api/prefs?wd=${en ? 1 : 0}`);
+  if (r.ok) { toast(tr('tSafeSaved')); poll(); }
+}
+
+async function clearWd(action) {
+  const r = await fetch(`/api/wd_clear?action=${action}`);
+  if (r.ok) {
+    lastWdTripped = false;
+    toast(tr('tWdCleared'));
+    logEv(`WATCHDOG CLEAR (${action})`, 'ev-ok');
+    poll();
+  }
+}
+
+function flashFpKey(hex) {
+  const el = document.querySelector(`[data-tmkey="${hex.toUpperCase()}"]`);
+  if (!el) return;
+  el.classList.add('pressed');
+  clearTimeout(el._pt);
+  el._pt = setTimeout(() => el.classList.remove('pressed'), 260);
+}
+
+async function sendTmKey(hex) {
+  flashFpKey(hex);
+  if (!tmKeyOn) { toast(tr('lblFpDisabled')); return; }
+  const r = await fetch(`/api/key?code=${hex}&ms=20`);
+  if (r.ok) { logEv('KEY 0x' + hex, 'ev-info'); setTimeout(poll, 180); }
+}
+
+async function fpPressOutput() {
+  flashFpKey('65');
+  if (tmKeyOn) {
+    await sendTmKey('65');
+  } else {
+    await toggleOutput();
+  }
+}
+
+let protToggleBusy = false;
+async function toggleProtEnable(which) {
+  if (!tmKeyOn) { toast(tr('lblFpDisabled')); return; }
+  if (protToggleBusy) return;
+  protToggleBusy = true;
+  const r = await fetch(`/api/prot_toggle?which=${which}`);
+  if (r.ok) {
+    toast(`${which.toUpperCase()} ON/OFF`);
+    logEv(`TOGGLE ${which.toUpperCase()} (TM1650)`, 'ev-info');
+  }
+  setTimeout(() => { protToggleBusy = false; poll(); }, which === 'ocp' ? 1800 : 1450);
+}
+
+// Virtual Front-Panel Decorative Knurled Knob (faithful look, no unpredictable cursor drift)
+function renderFpKnob() {
+  const svg = document.getElementById('fpKnobSvg');
+  if (!svg) return;
+  let ridges = '';
+  for (let i = 0; i < 18; i++) {
+    const a = (i * 20) * Math.PI / 180;
+    const x1 = 40 + 27 * Math.cos(a), y1 = 40 + 27 * Math.sin(a);
+    const x2 = 40 + 34 * Math.cos(a), y2 = 40 + 34 * Math.sin(a);
+    ridges += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#4b5563" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="fpCapG" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#3f4652"/>
+        <stop offset="65%" stop-color="#1f232a"/>
+        <stop offset="100%" stop-color="#0d0f12"/>
+      </radialGradient>
+    </defs>
+    <circle cx="40" cy="40" r="35" fill="#111317" stroke="#374151" stroke-width="1.5"/>
+    ${ridges}
+    <circle cx="40" cy="40" r="26" fill="url(#fpCapG)" stroke="#4b5563" stroke-width="1.2"/>
+  `;
+}
+function bindFpKnob() { renderFpKnob(); }
+
+function updateFrontPanel(s, faults) {
+  const ot = document.getElementById('fpOutTag');
+  if (!ot) return;
+  // Physical BSIDE TFT top-left shows OFF (red), CV (green), CC (yellow), or Fault (red)
+  if (faults.length > 0) {
+    ot.textContent = faults[0].split(' ')[0];
+    ot.className = 'fp-out-tag flt';
+  } else if (!s.on) {
+    ot.textContent = 'OFF';
+    ot.className = 'fp-out-tag';
+  } else if (s.iSet > 0.01 && s.iOut >= s.iSet - 0.015) {
+    ot.textContent = 'CC';
+    ot.className = 'fp-out-tag cc';
+  } else {
+    ot.textContent = 'CV';
+    ot.className = 'fp-out-tag cv';
+  }
+  document.getElementById('fpModel').textContent = `I8${s.model}`;
+  const rSec = (typeof s.runSec === 'number') ? s.runSec : (s.onSec || 0);
+  document.getElementById('fpSec').textContent = String(rSec).padStart(5, '0') + 's';
+  document.getElementById('fpV').textContent = s.vOut.toFixed(2) + 'V';
+  document.getElementById('fpI').textContent = s.iOut.toFixed(3) + 'A';
+  document.getElementById('fpW').textContent = s.pOut.toFixed(3) + 'W';
+  document.getElementById('fpSetV').textContent = s.vSet.toFixed(2).padStart(5, '0') + 'V';
+  document.getElementById('fpSetI').textContent = s.iSet.toFixed(3) + 'A';
+  document.getElementById('fpOvpV').textContent = s.ovp.toFixed(2).padStart(5, '0') + 'V';
+  document.getElementById('fpOcpI').textContent = s.ocp.toFixed(3) + 'A';
+
+  // Modbus does not expose OVP/OCP boolean enable state: never fake ON/OFF, show TRIP or --- (clickable toggle)
+  const ovpTrip = (s.st & 0x01) !== 0;
+  const ocpTrip = (s.st & 0x02) !== 0;
+  const ob = document.getElementById('fpOvpBtn');
+  ob.textContent = ovpTrip ? 'TRIP' : '---';
+  ob.className = 'fp-prot-txt' + (ovpTrip ? ' trip' : '');
+  const cb = document.getElementById('fpOcpBtn');
+  cb.textContent = ocpTrip ? 'TRIP' : '---';
+  cb.className = 'fp-prot-txt' + (ocpTrip ? ' trip' : '');
+
+  document.getElementById('fpOutKey').classList.toggle('is-on', !!s.on);
+  document.getElementById('fpTermNeg').classList.toggle('live-on', !!s.on);
+  document.getElementById('fpTermPos').classList.toggle('live-on', !!s.on);
+  document.getElementById('fpTmStatus').textContent = tmKeyOn ? tr('lblFpReady') : tr('lblFpDisabled');
+
+  if (s.physKey && s.physKey > 0) {
+    flashFpKey(s.physKey.toString(16).toUpperCase().padStart(2, '0'));
+  }
+}
+
+async function setOutput(on) {
+  const r = await fetch(`/api/output?on=${on ? 1 : 0}`);
+  if (r.ok) {
+    toast(on ? tr('tOutOn') : tr('tOutOff'));
+    logEv(on ? 'OUTPUT ON' : 'OUTPUT OFF', on ? 'ev-ok' : 'ev-info');
+    if (on) { outOnStartMs = Date.now(); cutTriggered = false; }
+  }
+  poll();
+}
+
+async function toggleOutput() {
+  if (lastFaultMask !== 0) {
+    await clearFault();
+    return;
+  }
+  const next = !outState;
+  if (next) {
+    if (isProtDirty()) {
+      const o = parseFloat(document.getElementById('ovpIn').value || 0).toFixed(2);
+      const c = parseFloat(document.getElementById('ocpIn').value || 0).toFixed(3);
+      if (confirm(tr('confirmUnappliedProt').replace('{O}', o).replace('{C}', c))) {
+        await applyProt();
+        return; // Apply triggers 500ms TFT sync, keep output OFF safely until ready
+      }
+    }
+    if (!document.getElementById('autoApply').checked && isViDirty()) {
+      const v = parseFloat(document.getElementById('vIn').value || 0).toFixed(2);
+      const i = parseFloat(document.getElementById('iIn').value || 0).toFixed(3);
+      if (confirm(tr('confirmUnappliedVI').replace('{V}', v).replace('{I}', i))) {
+        await applyVI();
+      }
+    }
+    const vNow = parseFloat(document.getElementById('vIn').value || 0);
+    if (document.getElementById('safeChk').checked && vNow > 12.0) {
+      if (!confirm(tr('confirmHighV').replace('{V}', vNow.toFixed(2)))) return;
+    }
+  }
+  await setOutput(next);
+}
+
+async function clearFault() {
+  const btn = document.getElementById('clearFaultBtn');
+  if (btn && btn.disabled) return;
+  if (btn) {
+    btn.style.minWidth = btn.offsetWidth + 'px';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin" style="margin:0"></span>';
+  }
+  await fetch('/api/clear_fault');
+  lastFaultMask = 0;
+  logEv(tmKeyOn ? 'FAULT CLEAR (TM1650)' : 'FAULT RESET (NRST)', 'ev-ok');
+  setTimeout(() => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = tr('btnResetFault');
+    }
+    poll();
+  }, tmKeyOn ? 350 : 1150);
+}
+
+async function hardResetMcu() {
+  if (outState) { toast(tr('protLocked')); return; }
+  if (!confirm(tr('confirmHardReset'))) return;
+  const r = await fetch('/api/hard_reset');
+  if (r.ok) {
+    toast('NRST Reset...');
+    logEv('EMERGENCY HARD RESET (NRST)', 'ev-err');
+    setTimeout(poll, 1200);
+  } else {
+    toast(tr('protLocked'));
+  }
+}
+
+function cancelAll() {
+  document.getElementById('vIn').value = psuLive.vSet.toFixed(2);
+  document.getElementById('iIn').value = psuLive.iSet.toFixed(3);
+  document.getElementById('ovpIn').value = psuLive.ovp.toFixed(2);
+  document.getElementById('ocpIn').value = psuLive.ocp.toFixed(3);
+  ['v', 'i', 'ovp', 'ocp'].forEach(k => renderKnob(k));
+  checkWarn();
+}
+
+async function applyAll() {
+  const doVi = isViDirty();
+  const doProt = isProtDirty() && (tmKeyOn || !outState);
+  if (doVi && doProt) {
+    // Smart safe ordering:
+    // - Normally apply OVP/OCP FIRST, then V/I (so raising V above old OVP never trips OVP!).
+    // - Only if lowering OVP/OCP below current live V/I (e.g. 12V->3.3V with OVP 14V->4V),
+    //   lower V/I first and then lower OVP/OCP so it never trips on step-down either.
+    const newOvp = parseFloat(document.getElementById('ovpIn').value || 0);
+    const newOcp = parseFloat(document.getElementById('ocpIn').value || 0);
+    const lowerBelowLive = (newOvp > 0 && newOvp <= psuLive.vSet) || (newOcp > 0 && newOcp <= psuLive.iSet);
+    if (lowerBelowLive) {
+      await applyVI();
+      await applyProt(false);
+    } else {
+      await applyProt(false);
+      await applyVI();
+    }
+    return;
+  }
+  if (doProt) await applyProt(false);
+  else if (doVi) await applyVI();
+  else await applyVI();
+}
+
+let syncBusy = false;
+async function syncTft() {
+  if ((!tmKeyOn && outState) || syncBusy) return;
+  const btn = document.getElementById('syncTftBtn');
+  syncBusy = true;
+  btn.style.minWidth = btn.offsetWidth + 'px';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin" style="margin:0"></span>';
+  const r = await fetch('/api/sync_tft');
+  if (!r.ok) {
+    syncBusy = false;
+    btn.disabled = (!tmKeyOn && outState);
+    btn.textContent = tr('btnSyncTft');
+    toast(tr('protLocked'));
+    return;
+  }
+  logEv(tmKeyOn ? 'TFT SYNC (TM1650 U/I)' : 'TFT SYNC (NRST)', 'ev-info');
+  setTimeout(() => {
+    syncBusy = false;
+    btn.disabled = (!tmKeyOn && outState);
+    btn.textContent = tr('btnSyncTft');
+    poll();
+  }, tmKeyOn ? 750 : 1450);
+}
+
+async function applyVI() {
+  const v = parseFloat(document.getElementById('vIn').value);
+  const i = parseFloat(document.getElementById('iIn').value);
+  const r = await fetch(`/api/setvi?v=${v.toFixed(2)}&i=${i.toFixed(3)}`);
+  if (r.ok) {
+    toast(tr('tSetOk').replace('{V}', v.toFixed(2)).replace('{I}', i.toFixed(3)));
+    logEv(`SET ${v.toFixed(2)}V / ${i.toFixed(3)}A`);
+  }
+  poll();
+}
+
+let presets = [];
+let editingPresets = false;
+
+async function loadPresets() {
+  try {
+    const r = await fetch('/api/presets');
+    if (r.ok) presets = await r.json();
+  } catch (e) {}
+  if (!Array.isArray(presets) || !presets.length) {
+    presets = [
+      {v:3.3,i:0.5,n:'Logic / MCU'},{v:5.0,i:1.0,n:'USB Std'},{v:5.0,i:2.5,n:'SBC / RPi'},
+      {v:9.0,i:1.0,n:'Pedals / Audio'},{v:12.0,i:2.0,n:'12V Rail'},{v:15.0,i:2.0,n:'Op-Amp'},
+      {v:24.0,i:1.5,n:'Industrial'},{v:4.2,i:1.0,n:'Li-Ion 1S'},{v:12.6,i:1.5,n:'Li-Ion 3S'}
+    ];
+  }
+  renderPresets();
+}
+
+function renderPresets() {
+  const g = document.getElementById('presetsGrid');
+  g.innerHTML = presets.map((p, idx) =>
+    `<div class="preset${editingPresets ? ' editing' : ''}" onclick="onPresetClick(${idx})">` +
+    `<strong>${Number(p.v).toFixed(2)} V</strong><span>${Number(p.i).toFixed(3)} A</span><small>${p.n || ''}</small></div>`
+  ).join('');
+}
+
+function toggleEditPresets() {
+  editingPresets = !editingPresets;
+  document.getElementById('editPresBtn').textContent = editingPresets ? tr('btnDone') : tr('btnEdit');
+  document.getElementById('resetPresBtn').style.display = editingPresets ? 'inline-block' : 'none';
+  renderPresets();
+}
+
+async function resetPresets() {
+  if (!confirm('Reset all 9 presets to defaults?')) return;
+  await fetch('/api/presets', { method: 'POST', body: 'RESET' });
+  await loadPresets();
+  toast('Presets reset');
+}
+
+async function onPresetClick(idx) {
+  const p = presets[idx];
+  if (!editingPresets) {
+    await applyPreset(Number(p.v), Number(p.i));
+    return;
+  }
+  const nv = prompt('Voltage (V):', Number(p.v).toFixed(2));
+  if (nv === null) return;
+  const ni = prompt('Current (A):', Number(p.i).toFixed(3));
+  if (ni === null) return;
+  const nn = prompt('Label:', p.n || '');
+  if (nn === null) return;
+  const pv = Math.max(0, Math.min(vMax, parseFloat(nv) || 0));
+  const pi = Math.max(0.01, Math.min(iMax, parseFloat(ni) || 0.1));
+  presets[idx] = { v: Number(pv.toFixed(2)), i: Number(pi.toFixed(3)), n: nn.slice(0, 18) };
+  renderPresets();
+  await fetch('/api/presets', { method: 'POST', body: JSON.stringify(presets) });
+  toast('Preset saved in Flash');
+}
+
+async function applyPreset(v, i) {
+  document.getElementById('vIn').value = v.toFixed(2);
+  document.getElementById('iIn').value = i.toFixed(3);
+  renderKnob('v'); renderKnob('i');
+  checkWarn();
+  if (document.getElementById('autoApply').checked) {
+    await applyVI();
+  }
+}
+
+function toggleBigDisplay() {
+  document.getElementById('bigOverlay').classList.toggle('show');
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.getElementById('bigOverlay').classList.remove('show');
+});
+
+function autoProt() {
+  const v = parseFloat(document.getElementById('vIn').value || 0);
+  const i = parseFloat(document.getElementById('iIn').value || 0);
+  document.getElementById('ovpIn').value = Math.min(vMax + 0.5, Math.max(1.0, v * 1.1 + 0.2)).toFixed(2);
+  document.getElementById('ocpIn').value = Math.min(iMax + 0.1, Math.max(0.1, i * 1.1 + 0.05)).toFixed(3);
+  renderKnob('ovp'); renderKnob('ocp');
+  checkWarn();
+  if (document.getElementById('autoApply').checked && tmKeyOn) {
+    applyProt(true);
+  } else if (!tmKeyOn) {
+    applyProt(false);
+  }
+}
+
+let protBusy = false;
+
+async function applyProt(silent = false) {
+  if (!tmKeyOn && outState) { toast(tr('protLocked')); return; }
+  if (!tmKeyOn && protBusy) return;
+  const ovp = parseFloat(document.getElementById('ovpIn').value);
+  const ocp = parseFloat(document.getElementById('ocpIn').value);
+  const btn = document.getElementById('applyAllBtn');
+  const abtn = document.getElementById('autoProtBtn');
+  if (!tmKeyOn) {
+    protBusy = true;
+    abtn.disabled = true;
+    if (btn && !silent) btn.innerHTML = '<span class="spin" style="margin:0"></span>';
+  }
+
+  const r = await fetch(`/api/setprot?ovp=${ovp.toFixed(2)}&ocp=${ocp.toFixed(3)}`);
+  if (!r.ok) {
+    protBusy = false;
+    if (btn) btn.textContent = tr('btnApplyAll');
+    abtn.disabled = (!tmKeyOn && outState);
+    updateDirtyUI();
+    toast(tr('protLocked'));
+    return;
+  }
+
+  document.getElementById('ovpIn')._lastPsu = null;
+  document.getElementById('ocpIn')._lastPsu = null;
+  logEv(`OVP ${ovp.toFixed(2)}V / OCP ${ocp.toFixed(3)}A`);
+  if (!silent) toast(`OVP ${ovp.toFixed(2)}V / OCP ${ocp.toFixed(3)}A`);
+
+  setTimeout(() => {
+    protBusy = false;
+    if (btn) btn.textContent = tr('btnApplyAll');
+    abtn.disabled = (!tmKeyOn && outState);
+    updateDirtyUI();
+    poll();
+  }, tmKeyOn ? 300 : 1450);
+}
+
+async function resetEnergy() {
+  await fetch('/api/reset_energy');
+  toast(tr('tResetE'));
+  poll();
+}
+
+async function swapUart() {
+  const r = await fetch('/api/swap');
+  toast(await r.text());
+}
+
+async function readRawReg() {
+  const reg = document.getElementById('rawReg').value.trim();
+  const r = await fetch(`/api/raw?reg=${encodeURIComponent(reg)}`);
+  document.getElementById('rawOut').textContent = await r.text();
+}
+
+// ARB Waveform Generator (ESP32-native)
+function arbValAt(mode, vmin, vmax, u) {
+  if (mode === 0) return vmin + (vmax - vmin) * u;
+  if (mode === 1) return u < 0.5 ? vmin + (vmax - vmin) * (u * 2) : vmax - (vmax - vmin) * ((u - 0.5) * 2);
+  if (mode === 2) return vmin + (vmax - vmin) * (0.5 - 0.5 * Math.cos(u * 2 * Math.PI));
+  if (mode === 3) return u < 0.5 ? vmax : vmin;
+  if (u < 0.15) return 12.6;
+  if (u < 0.30) return 7.2;
+  if (u < 0.65) return 10.5 + 0.6 * Math.sin((u - 0.30) * 35);
+  return 14.2;
+}
+
+function drawArbPreview() {
+  const mode = parseInt(document.getElementById('arbMode').value, 10);
+  const vmin = parseFloat(document.getElementById('arbVmin').value || 0);
+  const vmax = parseFloat(document.getElementById('arbVmax').value || 12);
+  const per = Math.max(1, parseFloat(document.getElementById('arbPer').value || 10));
+  const cyc = Math.max(1, Math.min(20, parseInt(document.getElementById('arbCyc').value || 1, 10)));
+  const lo = mode === 4 ? 6 : Math.min(vmin, vmax);
+  const hi = mode === 4 ? 15 : Math.max(vmin, vmax, lo + 0.1);
+  const W = 360, H = 72, padX = 8, padY = 8;
+
+  // Draw subtle vertical cycle dividers
+  let grid = '';
+  for (let c = 1; c < cyc; c++) {
+    const gx = padX + (c / cyc) * (W - padX * 2);
+    grid += `<line x1="${gx.toFixed(1)}" y1="4" x2="${gx.toFixed(1)}" y2="${H-4}" stroke="#1c2738" stroke-width="1" stroke-dasharray="3,3"/>`;
+  }
+
+  // Stepped polyline matching ~5 Hz (0.2s) Modbus stepping
+  const totalSteps = Math.max(12, Math.min(220, Math.round(per * 5 * cyc)));
+  let pts = [];
+  let prevY = null;
+  for (let i = 0; i <= totalSteps; i++) {
+    const frac = i / totalSteps;
+    const u = (frac * cyc) % 1.0;
+    const v = arbValAt(mode, vmin, vmax, (i === totalSteps) ? 1.0 : u);
+    const x = padX + frac * (W - padX * 2);
+    const y = (H - padY) - ((v - lo) / (hi - lo)) * (H - padY * 2);
+    if (prevY !== null) pts.push(`${x.toFixed(1)},${prevY.toFixed(1)}`);
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    prevY = y;
+  }
+  document.getElementById('arbSvg').innerHTML =
+    `${grid}<polyline fill="none" stroke="#fbbf24" stroke-width="2" points="${pts.join(' ')}"/>`;
+}
+
+function loadArbPreset(vmin, vmax, ilim, per, cyc, mode) {
+  document.getElementById('arbVmin').value = vmin;
+  document.getElementById('arbVmax').value = vmax;
+  document.getElementById('arbIlim').value = ilim;
+  document.getElementById('arbPer').value = per;
+  document.getElementById('arbCyc').value = cyc;
+  document.getElementById('arbMode').value = mode;
+  drawArbPreview();
+}
+
+async function startArb() {
+  const mode = document.getElementById('arbMode').value;
+  const vmin = document.getElementById('arbVmin').value;
+  const vmax = document.getElementById('arbVmax').value;
+  const ilim = document.getElementById('arbIlim').value;
+  const per = document.getElementById('arbPer').value;
+  const cyc = document.getElementById('arbCyc').value;
+  const off = document.getElementById('arbOff').checked ? 1 : 0;
+  const peakV = (parseInt(mode, 10) === 4) ? 14.2 : Math.max(parseFloat(vmin), parseFloat(vmax));
+  const ilimF = parseFloat(ilim);
+  if (psuLive.ovp > 0 && peakV >= psuLive.ovp) {
+    if (!confirm(tr('warnArbOvp').replace('{V}', peakV.toFixed(2)).replace('{O}', psuLive.ovp.toFixed(2)))) return;
+  }
+  if (psuLive.ocp > 0 && ilimF >= psuLive.ocp) {
+    if (!confirm(tr('warnArbOcp').replace('{I}', ilimF.toFixed(3)).replace('{O}', psuLive.ocp.toFixed(3)))) return;
+  }
+  if (document.getElementById('safeChk').checked && peakV > 12.0) {
+    if (!confirm(tr('confirmHighV').replace('{V}', peakV.toFixed(1)))) return;
+  }
+  const r = await fetch(`/api/arb_start?mode=${mode}&vmin=${vmin}&vmax=${vmax}&ilim=${ilim}&per=${per}&cyc=${cyc}&off=${off}`);
+  if (r.ok) {
+    toast('ARB started');
+    logEv(`ARB START mode=${mode} ${vmin}..${vmax}V ${per}s x${cyc}`, 'ev-ok');
+  }
+}
+
+async function stopArb(off) {
+  await fetch(`/api/arb_stop?off=${off ? 1 : 0}`);
+  toast('ARB stopped');
+  logEv('ARB STOP');
+}
+
+// CSV Logger
+function toggleRec() {
+  recording = !recording;
+  const b = document.getElementById('recBtn');
+  b.textContent = recording ? tr('btnRecStop') : tr('btnRecStart');
+  b.className = recording ? 'warn' : '';
+}
+function clearRec() { csvRows = []; document.getElementById('recCount').textContent = '0'; }
+function downloadCsv() {
+  if (!csvRows.length) { toast('No data'); return; }
+  const header = 'timestamp,v_out,i_out,p_out,v_set,i_set,out_on,status_hex,wh,mah\n';
+  const blob = new Blob([header + csvRows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bside_i8305_${Date.now()}.csv`;
+  a.click();
+}
+
+// Oscilloscope Chart
+function togglePause() {
+  chartPaused = !chartPaused;
+  document.getElementById('pauseBtn').textContent = chartPaused ? tr('btnResume') : tr('btnPause');
+}
+function clearChart() { hist = []; drawChart(); }
+function toggleTrace(k) {
+  showTrace[k] = !showTrace[k];
+  document.getElementById('tr' + k.toUpperCase()).classList.toggle('off', !showTrace[k]);
+  drawChart();
+}
+
+let hoverIdx = -1;
+const canvas = document.getElementById('chart');
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width;
+  const maxPts = parseInt(document.getElementById('winSel').value, 10);
+  const data = hist.slice(-maxPts);
+  if (data.length < 2) return;
+  hoverIdx = Math.max(0, Math.min(data.length - 1, Math.round(x * (data.length - 1))));
+  const d = data[hoverIdx];
+  const tip = document.getElementById('chartTip');
+  tip.style.display = 'block';
+  tip.textContent = `V:${d.v.toFixed(2)}V` + (d.vs !== null && d.vs !== undefined ? ` (Set:${d.vs.toFixed(2)}V)` : '') + `  I:${d.i.toFixed(3)}A  P:${d.p.toFixed(2)}W`;
+  drawChart();
+});
+canvas.addEventListener('mouseleave', () => {
+  hoverIdx = -1;
+  document.getElementById('chartTip').style.display = 'none';
+  drawChart();
+});
+
+function drawChart() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const W = Math.max(300, Math.round(rect.width * dpr));
+  const H = Math.round(250 * dpr);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const maxPts = parseInt(document.getElementById('winSel').value, 10);
+  const data = hist.slice(-maxPts);
+
+  const pad = 14 * dpr;
+  const maxV = data.length >= 2 ? Math.max(5, ...data.map(d => Math.max(d.v, d.vs || 0))) * 1.12 : 15;
+  const maxI = data.length >= 2 ? Math.max(0.5, ...data.map(d => d.i)) * 1.15 : 2;
+  const maxP = data.length >= 2 ? Math.max(5, ...data.map(d => d.p)) * 1.15 : 20;
+
+  // Gridlines + Y-axis scale labels (V on left, A on right)
+  ctx.strokeStyle = '#182231';
+  ctx.lineWidth = dpr;
+  ctx.font = `${Math.round(10.5 * dpr)}px ui-monospace, Menlo, monospace`;
+  for (let g = 0; g <= 4; g++) {
+    const frac = g / 4; // 0 = bottom (0V), 1 = top (max)
+    const y = (H - pad) - frac * (H - pad * 2);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    if (showTrace.v) {
+      ctx.fillStyle = 'rgba(251,191,36,0.78)';
+      ctx.textAlign = 'left';
+      ctx.fillText((maxV * frac).toFixed(1) + 'V', 6 * dpr, y - 3 * dpr);
+    }
+    if (showTrace.i) {
+      ctx.fillStyle = 'rgba(56,189,248,0.78)';
+      ctx.textAlign = 'right';
+      ctx.fillText((maxI * frac).toFixed(2) + 'A', W - 6 * dpr, y - 3 * dpr);
+    }
+  }
+  ctx.textAlign = 'left';
+  for (let g = 1; g < 6; g++) {
+    const x = (W / 6) * g;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  if (data.length < 2) return;
+  document.getElementById('scaleInfo').textContent = `Max: ${maxV.toFixed(1)}V | ${maxI.toFixed(2)}A | ${maxP.toFixed(1)}W`;
+  function plot(key, maxVal, color) {
+    if (!showTrace[key]) return;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2 * dpr;
+    ctx.beginPath();
+    data.forEach((d, idx) => {
+      const x = (idx / (data.length - 1)) * W;
+      const y = H - pad - (d[key] / maxVal) * (H - pad * 2);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  plot('p', maxP, '#34d399');
+  plot('i', maxI, '#38bdf8');
+  // Dashed ARB target line ONLY for samples where an ARB waveform was running
+  if (showTrace.v && data.some(d => d.vs !== null && d.vs !== undefined)) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251,191,36,0.48)';
+    ctx.lineWidth = 1.4 * dpr;
+    ctx.setLineDash([4 * dpr, 4 * dpr]);
+    ctx.beginPath();
+    let penDown = false;
+    data.forEach((d, idx) => {
+      if (d.vs === null || d.vs === undefined) { penDown = false; return; }
+      const x = (idx / (data.length - 1)) * W;
+      const y = H - pad - (d.vs / maxV) * (H - pad * 2);
+      if (!penDown) { ctx.moveTo(x, y); penDown = true; } else { ctx.lineTo(x, y); }
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+  plot('v', maxV, '#fbbf24');
+
+  if (hoverIdx >= 0 && hoverIdx < data.length) {
+    const x = (hoverIdx / (data.length - 1)) * W;
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = dpr;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+}
+
+function decodeFaults(st) {
+  // Verified on BSIDE I8305 0x0002: 0=OK, 0x01=OVP, 0x02=OCP, 0x04=OPP, 0x08=OTP, 0x10=SCP
+  const list = [];
+  if (st & 0x01) list.push('OVP (Over-Voltage)');
+  if (st & 0x02) list.push('OCP (Over-Current)');
+  if (st & 0x04) list.push('OPP (Over-Power)');
+  if (st & 0x08) list.push('OTP (Over-Temp)');
+  if (st & 0x10) list.push('SCP (Short-Circuit)');
+  if ((st & ~0x1F) !== 0) list.push(`FAULT 0x${st.toString(16).toUpperCase()}`);
+  return list;
+}
+
+async function poll() {
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 2800);
+    const r = await fetch('/api/state', { signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(to);
+    const s = await r.json();
+
+    document.getElementById('connDot').className = 'dot' + (s.ok ? ' ok' : '');
+    document.getElementById('ipBadge').textContent = s.ip;
+    document.getElementById('uartLbl').textContent = `RX:GPIO${s.rx} TX:GPIO${s.tx} @ ${s.baud} (Addr ${s.addr})`;
+    document.getElementById('statusHexLbl').textContent = `STAT 0x${s.st.toString(16).toUpperCase().padStart(2,'0')}`;
+
+    vMax = s.vMax; iMax = s.iMax;
+    document.getElementById('modelBadge').textContent = `I8${s.model} (${vMax.toFixed(0)}V / ${iMax.toFixed(1)}A)`;
+
+    document.getElementById('vOut').textContent = s.vOut.toFixed(2) + ' V';
+    document.getElementById('iOut').textContent = s.iOut.toFixed(3) + ' A';
+    document.getElementById('pOut').textContent = s.pOut.toFixed(3) + ' W';
+    document.getElementById('pPeakLbl').textContent = s.pPeak.toFixed(2) + ' W';
+    psuLive = { vSet: s.vSet, iSet: s.iSet, ovp: s.ovp, ocp: s.ocp };
+    document.getElementById('vSetLbl').textContent = s.vSet.toFixed(2) + ' V';
+    document.getElementById('iSetLbl').textContent = s.iSet.toFixed(3) + ' A';
+    document.getElementById('ovpLbl').textContent = s.ovp.toFixed(2) + ' V';
+    document.getElementById('ocpLbl').textContent = s.ocp.toFixed(3) + ' A';
+    document.getElementById('whVal').textContent = s.wh.toFixed(3) + ' Wh';
+    document.getElementById('mahVal').innerHTML = `<strong>${s.mah.toFixed(1)} mAh</strong>`;
+    document.getElementById('onTimeLbl').textContent = fmtTime(s.onSec);
+
+    // Bars & Load resistance
+    const vp = Math.min(100, (s.vOut / Math.max(0.1, vMax)) * 100);
+    const ip = Math.min(100, (s.iOut / Math.max(0.01, s.iSet || iMax)) * 100);
+    const pp = Math.min(100, (s.pOut / Math.max(1, vMax * iMax)) * 100);
+    document.getElementById('vBar').style.width = vp.toFixed(1) + '%';
+    document.getElementById('iBar').style.width = ip.toFixed(1) + '%';
+    document.getElementById('pBar').style.width = pp.toFixed(1) + '%';
+    document.getElementById('vPct').textContent = vp.toFixed(0) + '%';
+    document.getElementById('iPct').textContent = ip.toFixed(0) + '%';
+    document.getElementById('resLbl').textContent = (s.on && s.iOut > 0.005) ? `R: ${(s.vOut / s.iOut).toFixed(1)} \u03A9` : 'R: --';
+
+    outState = s.on;
+    const faults = decodeFaults(s.st);
+    const faultMask = s.st;
+    const outBtn = document.getElementById('outBtn');
+    const isFault = faults.length > 0;
+    outBtn.className = 'btn-out' + ((outState || isFault) ? ' active' : '');
+    outBtn.textContent = isFault
+      ? tr('outFaultBtn').replace('{F}', faults[0].split(' ')[0])
+      : (outState ? tr('outOnBtn') : tr('outOffBtn'));
+    // Mirror into Big Display overlay
+    document.getElementById('bigV').textContent = s.vOut.toFixed(2) + ' V';
+    document.getElementById('bigI').textContent = s.iOut.toFixed(3) + ' A';
+    document.getElementById('bigP').textContent = s.pOut.toFixed(3) + ' W';
+    document.getElementById('bigVSub').textContent = `SET ${s.vSet.toFixed(2)} V | OVP ${s.ovp.toFixed(2)} V`;
+    document.getElementById('bigISub').textContent = `LIM ${s.iSet.toFixed(3)} A | OCP ${s.ocp.toFixed(3)} A`;
+    const rTxt = (s.on && s.iOut > 0.005) ? `${(s.vOut / s.iOut).toFixed(1)} \u03A9` : '--';
+    document.getElementById('bigPSub').textContent = `${s.wh.toFixed(3)} Wh | ${s.mah.toFixed(1)} mAh | R: ${rTxt}`;
+    const bOut = document.getElementById('bigOutBtn');
+    bOut.className = 'btn-out' + ((outState || isFault) ? ' active' : '');
+    bOut.textContent = outBtn.textContent;
+
+    const outBadge = document.getElementById('outBadge');
+    outBadge.textContent = outState ? 'OUT ON' : (isFault ? 'TRIPPED' : 'OUT OFF');
+    outBadge.className = 'badge' + (outState ? ' on' : (isFault ? ' fault' : ''));
+
+    // With TM1650 enabled, OVP/OCP can be edited freely (reboot-free!) just like V/I.
+    // Without TM1650, keep Output-OFF guard since NRST reboot is required.
+    const stBtn = document.getElementById('syncTftBtn');
+    const stTag = document.getElementById('tftDirtyTag');
+    const tftSyncOn = (typeof s.tftSync === 'boolean') ? s.tftSync : true;
+    tmKeyOn = !!s.tmKey;
+    const protLocked = !tmKeyOn && (outState || protBusy);
+    ['ovpIn', 'ocpIn', 'autoProtBtn'].forEach(id => {
+      document.getElementById(id).disabled = protLocked;
+    });
+    document.getElementById('ovpToggleBtn').style.display = tmKeyOn ? 'inline-flex' : 'none';
+    document.getElementById('ocpToggleBtn').style.display = tmKeyOn ? 'inline-flex' : 'none';
+    document.getElementById('protOnNote').style.display = tmKeyOn ? 'none' : '';
+    // Sync TFT button & badge are only needed when TM1650 auto-refresh is NOT enabled (NRST fallback)
+    const showLegacySync = tftSyncOn && !tmKeyOn;
+    const tftDirty = showLegacySync && !!s.tftDirty;
+    if (stBtn) {
+      stBtn.style.display = showLegacySync ? '' : 'none';
+      stBtn.disabled = outState || syncBusy;
+      stBtn.title = outState ? tr('protLocked') : tr('tipSyncTft');
+      stBtn.classList.toggle('dirty', tftDirty && !outState && !syncBusy);
+    }
+    if (stTag) {
+      stTag.style.display = showLegacySync ? '' : 'none';
+      stTag.classList.toggle('show', tftDirty);
+    }
+    document.getElementById('protLockHint').style.display = (!tmKeyOn && outState) ? 'inline' : 'none';
+    document.getElementById('knobOvpBox').classList.toggle('locked', protLocked);
+    document.getElementById('knobOcpBox').classList.toggle('locked', protLocked);
+
+    // Watchdog mismatch banner & physical-keypad resync notice
+    const wdb = document.getElementById('wdBanner');
+    if (s.wdTrip) {
+      wdb.classList.add('show');
+      document.getElementById('wdDesc').textContent = s.wdMsg || 'Config mismatch > 2s';
+      if (!lastWdTripped) {
+        playBeep(1040, 220);
+        setTimeout(() => playBeep(720, 260), 260);
+        logEv('WATCHDOG TRIP: ' + (s.wdMsg || 'mismatch >2s'), 'ev-err');
+      }
+      lastWdTripped = true;
+    } else {
+      wdb.classList.remove('show');
+      lastWdTripped = false;
+    }
+    if (s.wdPhysSync && s.wdPhysSync !== lastWdPhysSync) {
+      if (lastWdPhysSync !== 0) {
+        logEv(tr('tWdPhys'), 'ev-info');
+        toast(tr('tWdPhys'));
+      }
+      lastWdPhysSync = s.wdPhysSync;
+    }
+    updateFrontPanel(s, faults);
+
+    // Fault Banner & CV/CC Mode
+    const ab = document.getElementById('alertBanner');
+    const modeBadge = document.getElementById('modeBadge');
+
+    if (faults.length > 0) {
+      ab.classList.add('show');
+      document.getElementById('alertTitle').textContent = tr('protTitle') + faults.join(' + ');
+      document.getElementById('alertDesc').textContent = tr('protDesc').replace('{H}', '0x' + s.st.toString(16).toUpperCase().padStart(2,'0'));
+      modeBadge.textContent = faults[0].split(' ')[0];
+      modeBadge.className = 'badge fault';
+      if (faultMask !== lastFaultMask) {
+        playBeep(920, 180);
+        setTimeout(() => playBeep(680, 240), 220);
+        logEv('PROTECTION: ' + faults.join(', '), 'ev-err');
+      }
+    } else {
+      ab.classList.remove('show');
+      if (!outState) {
+        modeBadge.textContent = 'IDLE'; modeBadge.className = 'badge';
+      } else if (s.iSet > 0.01 && s.iOut >= s.iSet - 0.015) {
+        modeBadge.textContent = 'CC'; modeBadge.className = 'badge cc';
+      } else {
+        modeBadge.textContent = 'CV'; modeBadge.className = 'badge cv';
+      }
+    }
+    document.getElementById('bigModeBadge').textContent = modeBadge.textContent;
+    document.getElementById('bigModeBadge').className = modeBadge.className;
+    const bf = document.getElementById('bigFaultBadge');
+    if (faults.length > 0) { bf.style.display = 'inline-block'; bf.textContent = faults.join(' + '); }
+    else { bf.style.display = 'none'; }
+    lastFaultMask = faultMask;
+
+    // Auto-Cutoff checks
+    if (outState && !cutTriggered) {
+      if (document.getElementById('cutIChk').checked && (Date.now() - outOnStartMs > 3000)) {
+        const minA = parseFloat(document.getElementById('cutIVal').value || 0) / 1000.0;
+        if (s.iOut < minA) {
+          cutTriggered = true;
+          playBeep(660, 200);
+          toast(tr('tCutI'));
+          logEv(tr('tCutI'), 'ev-ok');
+          setOutput(false);
+        }
+      }
+      if (document.getElementById('cutTChk').checked && outOnStartMs > 0) {
+        const maxMs = parseFloat(document.getElementById('cutTVal').value || 1) * 60000;
+        if (Date.now() - outOnStartMs >= maxMs) {
+          cutTriggered = true;
+          playBeep(660, 200);
+          toast(tr('tCutT'));
+          logEv(tr('tCutT'), 'ev-ok');
+          setOutput(false);
+        }
+      }
+    }
+
+    if (s.ok) {
+      const ae = document.activeElement;
+      const syncNum = (id, val, dec, k) => {
+        const el = document.getElementById(id);
+        const busy = (ae === el) || (k && knobs[k].dragging);
+        if (!inputsInit || !busy) {
+          if (el._lastPsu !== val) {
+            el.value = val.toFixed(dec);
+            el._lastPsu = val;
+            if (k) renderKnob(k);
+          }
+        }
+      };
+      syncNum('vIn', s.vSet, 2, 'v');
+      syncNum('iIn', s.iSet, 3, 'i');
+      syncNum('ovpIn', s.ovp, 2, 'ovp');
+      syncNum('ocpIn', s.ocp, 3, 'ocp');
+      ['v','i','ovp','ocp'].forEach(k => { if (!knobs[k].dragging) renderKnob(k); });
+      if (typeof s.safe12v === 'boolean') {
+        document.getElementById('safeChk').checked = s.safe12v;
+        document.getElementById('safeChkCfg').checked = s.safe12v;
+      }
+      if (typeof s.tftSync === 'boolean') {
+        document.getElementById('tftSyncChk').checked = s.tftSync;
+      }
+      if (typeof s.tmKey === 'boolean') {
+        document.getElementById('tmKeyChk').checked = s.tmKey;
+      }
+      if (typeof s.wdOn === 'boolean') {
+        document.getElementById('wdChk').checked = s.wdOn;
+      }
+      inputsInit = true;
+      checkWarn();
+    }
+
+    if (s.arb) {
+      document.getElementById('arbStatus').textContent = `RUN ${s.arbCyc}/${s.arbTot} (${s.arbPct}%)`;
+      document.getElementById('arbBar').style.width = s.arbPct + '%';
+    } else {
+      document.getElementById('arbStatus').textContent = 'IDLE';
+      document.getElementById('arbBar').style.width = '0%';
+    }
+    if (!chartPaused && s.ok) {
+      hist.push({ v: s.vOut, vs: (s.arb || s.on) ? s.vSet : null, i: s.iOut, p: s.pOut });
+      if (hist.length > 2000) hist.shift();
+      drawChart();
+    }
+    if (recording && s.ok) {
+      csvRows.push(`${new Date().toISOString()},${s.vOut.toFixed(2)},${s.iOut.toFixed(3)},${s.pOut.toFixed(3)},${s.vSet.toFixed(2)},${s.iSet.toFixed(3)},${s.on?1:0},0x${s.st.toString(16)},${s.wh.toFixed(4)},${s.mah.toFixed(2)}`);
+      document.getElementById('recCount').textContent = csvRows.length;
+    }
+  } catch (e) {
+    document.getElementById('connDot').className = 'dot';
+  }
+}
+
+function uploadOta() {
+  const file = document.getElementById('otaFile').files[0];
+  if (!file) { toast('Select .bin'); return; }
+  const prog = document.getElementById('otaProg');
+  const msg = document.getElementById('otaMsg');
+  prog.style.display = 'block'; prog.value = 0;
+  msg.textContent = 'OTA...';
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/update', true);
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      prog.value = pct; msg.textContent = `Upload: ${pct}%`;
+    }
+  };
+  xhr.onload = () => { msg.textContent = xhr.responseText || 'OTA OK'; };
+  xhr.onerror = () => { msg.textContent = 'OTA Error'; };
+  const fd = new FormData();
+  fd.append('update', file, file.name);
+  xhr.send(fd);
+}
+
+async function saveWifi() {
+  const s = encodeURIComponent(document.getElementById('ssid').value);
+  const p = encodeURIComponent(document.getElementById('pass').value);
+  const r = await fetch(`/api/wifi?ssid=${s}&pass=${p}`);
+  toast(await r.text());
+}
+
+document.getElementById('soundLbl').textContent = soundOn ? 'ON' : 'OFF';
+['v','i','ovp','ocp'].forEach(k => { bindKnob(k); renderKnob(k); }); bindFpKnob(); drawArbPreview();
+loadPresets();
+setLang(lang);
+async function pollLoop() {
+  await poll();
+  const isArb = document.getElementById('arbStatus') && document.getElementById('arbStatus').textContent.startsWith('RUN');
+  setTimeout(pollLoop, isArb ? 240 : 650);
+}
+pollLoop();
+</script>
+</body>
+</html>
