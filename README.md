@@ -228,15 +228,35 @@ Supported Modbus Function Codes: `0x03` (Read Holding Registers), `0x06` (Write 
 
 ## Build, Flash & OTA Updates
 
-Built with **PlatformIO** (Arduino framework, zero external library dependencies). `scripts/gzip_ui.py` automatically compresses `src/web_ui.html` into `src/web_ui_gz.h` before every build.
+### Option 1: Precompiled Binaries (Recommended — No Build Tools Needed)
 
-### First-Time USB Flash (ESP32 disconnected from PSU!)
+Download the precompiled `.bin` files built directly from source on the **[Releases](https://github.com/maunope/bside-i8305-esp32-webui/releases/latest)** page:
+
+| Target Board | First-Time USB Flash (`0x0`) | Web OTA Update (`/update`) |
+| :--- | :--- | :--- |
+| **ESP32 DevKit** (`esp32dev`) | `bside-i8305-esp32dev-factory.bin` | `bside-i8305-esp32dev-ota.bin` |
+| **ESP32-C3 SuperMini** (`esp32c3`) | `bside-i8305-esp32c3-factory.bin` | `bside-i8305-esp32c3-ota.bin` |
+
+**First-Time USB Flash (ESP32 disconnected from PSU!):**
+- **From Browser (Chrome / Edge, zero install):** Open [Espressif esptool-js](https://espressif.github.io/esptool-js/), click **Connect**, set Flash Address to **`0x0`**, choose the `*-factory.bin` matching your board, and click **Program**.
+- **From Terminal (`esptool`):**
+  ```bash
+  # Classic ESP32 DevKit
+  esptool.py --chip esp32 write_flash 0x0 bside-i8305-esp32dev-factory.bin
+
+  # ESP32-C3 SuperMini
+  esptool.py --chip esp32c3 write_flash 0x0 bside-i8305-esp32c3-factory.bin
+  ```
+
+### Option 2: Build from Source (PlatformIO)
+
+Built with **PlatformIO** (Arduino framework, zero external library dependencies). `scripts/gzip_ui.py` automatically compresses `src/web_ui.html` into `src/web_ui_gz.h` before every build, and `scripts/merge_bin.py` generates a merged `firmware-factory.bin` alongside the OTA `firmware.bin`.
 
 ```bash
-# Classic ESP32 DevKit
+# Classic ESP32 DevKit (ESP32 disconnected from PSU!)
 pio run -e esp32dev -t upload
 
-# ESP32-C3 SuperMini
+# ESP32-C3 SuperMini (ESP32 disconnected from PSU!)
 pio run -e esp32c3 -t upload
 ```
 
@@ -247,7 +267,7 @@ pio run -e esp32c3 -t upload
 4. Once connected to your home Wi-Fi, the ESP32 runs in pure `WIFI_STA` mode (disabling the fallback SoftAP) and is accessible at **`http://bside.local`** (or its DHCP IP).
 
 ### Future Firmware Updates via OTA (No USB Needed)
-- **From Browser:** Open **Settings -> OTA Firmware Update (.bin)** and upload `.pio/build/<env>/firmware.bin`.
+- **From Browser:** Open **Settings -> OTA Firmware Update (.bin)** and upload `bside-i8305-<env>-ota.bin` (from [Releases](https://github.com/maunope/bside-i8305-esp32-webui/releases/latest)) or `.pio/build/<env>/firmware.bin`.
 - **From Terminal:**
   ```bash
   pio run -e esp32dev
