@@ -104,9 +104,18 @@ The front panel keypad is scanned by a **`TM1650`** (`U6`) over a 2-wire I2C-lik
 2. Connect just **2 signal wires** to the ESP32 (which already shares `GND` with the PSU via `J3` Pin 4):
    - **`GPIO21` (`D21`) / `C3: GPIO5`** -> `SCL` (`U6` Pin 2 / `R28`)
    - **`GPIO22` (`D22`) / `C3: GPIO6`** -> `SDA_MCU` (**the `AT32F421` side of `R33`** — verify with a multimeter in continuity mode that this pad does **NOT** beep with `U6` Pin 3!)
-3. **How it works electrically:**
-   - **At rest (`GPIO22` = Hi-Z):** `AT32F421 <-> TM1650` communicate natively in hardware across `820 Ω` (`V_OL` at `AT32F421` against typical `4.7 kΩ – 10 kΩ` on-board pull-ups is `<= 0.49 V`, well below `V_IL = 0.99 V`). All 12 physical front-panel buttons work natively even when the ESP32 is **powered off, rebooting, or flashing OTA**.
-   - **During a `20 ms` virtual key press:** `tm1650Task` wakes in `< 5 us` via `xTaskNotifyGive`, detects the `0x4F` key-read command (Hamming distance `<= 1` — immune to colliding with `0x48` TM1650 sleep/control frames), and drives `GPIO22` push-pull (`20 mA`, `~30 Ω`) to cleanly override the `TM1650` across the `820 Ω` isolation resistor (`~4 mA` peak, `13 mW` << `125 mW` 1/8 W rating). As soon as the `AT32F421` pauses polling (`>= 8 ms`) to redraw the TFT, the ESP32 immediately switches to the `RELEASE` byte so double-taps are impossible.
+3. **How it works electrically (Why `R33 = 820 Ω – 1 kΩ` is the "Golden Window"):**
+   The key relationship is **`~30 Ω (ESP32 GPIO) << 820 Ω (R33) << ~4.7 kΩ (on-board pull-up)`** — with `GPIO22` wired strictly on the **`AT32F421` side** of `R33`:
+   - **At rest (`GPIO22` = Hi-Z `INPUT`):** `AT32F421 <-> TM1650` communicate natively in hardware across `R33`. When the `TM1650` pulls `SDA` low against a typical `4.7 kΩ – 10 kΩ` on-board pull-up, `V_OL` at `AT32F421` is `<= 0.49 V` (well below `V_IL = 0.99 V`). All 12 physical front-panel buttons work natively even when the ESP32 is **powered off, rebooting, or flashing OTA**.
+   - **During a `20 ms` virtual key press (`GPIO22` = Push-Pull `OUTPUT`):** `tm1650Task` wakes in `< 5 us` via `xTaskNotifyGive`, stays Hi-Z during `START + 0x4F + ACK` (so the `TM1650` receives a valid command), and drives `GPIO22` **only during the 8 keycode response clock cycles** (synchronized to `SCL` at `240 MHz`), releasing back to Hi-Z **before `STOP`**. Because the `TM1650` is in transmit mode during those 8 clocks, it never interprets the override as a bus command — its `0 V` pull-down simply hits the `820 Ω` resistor while the ESP32 actively sources `3.3 V` into the `AT32F421` node (`V_OH = 3.18 V`). As soon as the `AT32F421` pauses polling (`>= 8 ms`) to redraw the TFT, the ESP32 switches to the `RELEASE` byte so double-taps are impossible.
+   - **Why stock `100 Ω` (`01A`) is too low and `10 kΩ` is too high:** With stock `100 Ω`, forcing `HIGH` against a `TM1650` pulling `LOW` drives `~20 mA` **sinking into the `TM1650` `SDA` pin** (well above normal I2C logic sink current) while dropping `V_OH` close to the `2.31 V` `AT32F421` `V_IH` threshold. Conversely, a `10 kΩ` resistor would stop the `TM1650` from pulling `SDA` below `V_IL` during physical key presses. At **`820 Ω – 1 kΩ`**, the `TM1650` sink current is safely limited to **`~3.9 mA`** (`13 mW << 125 mW` 1/8 W rating) while maintaining clean `0.49 V` / `3.18 V` logic margins.
+
+| Active Driver | Target Level | Electrical Action | Voltage Seen by `AT32F421` | Current in `R33` |
+| :--- | :--- | :--- | :--- | :--- |
+| **`TM1650`** *(ESP32 Hi-Z)* | `LOW` (`0`) | Sinks to `GND` across `R33 (820 Ω)` vs on-board pull-up | `<= 0.49 V` (clean `0`) | `< 0.7 mA` |
+| **`TM1650`** *(ESP32 Hi-Z)* | `HIGH` (`1`) | High-Z -> pulled up by on-board pull-up | `3.30 V` (clean `1`) | `0 mA` |
+| **`ESP32`** *(Push-Pull, `20 ms`)* | `LOW` (`0`) | Sinks directly to `GND` (`~30 Ω`) | `~0.02 V` (clean `0`) | `0 mA` |
+| **`ESP32`** *(Push-Pull, `20 ms`)* | `HIGH` (`1`) | Actively sources `+3.3 V` (`~30 Ω`) against `R33` -> `TM1650` sink | **`~3.18 V` (clean `1`)** | **`~3.9 mA` (`13 mW`)** |
 
 ![TM1650 2-Wire Bus Timing & Electrical Override Diagram](docs/images/tm1650_override_timing.png)
 
