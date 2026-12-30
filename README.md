@@ -85,13 +85,13 @@ All connections are on the **low-voltage isolated secondary side** — specifica
 
 The front panel keypad is scanned by a **`TM1650`** (`U6`) over a 2-wire I2C-like bus (`SCL` via `R28`, `SDA` via `R33`) connected to the `AT32F421K8T7`.
 
-![TFT-Show-V1.12 U6 TM1650, R28 and R33 Location](docs/images/pcb_u6_tm1650_r28_r33.jpg)
+![TFT-Show-V1.12 U6 TM1650, R28 and R33 Wiring Diagram](docs/images/pcb_u6_tm1650_r28_r33.jpg)
 
 **Wiring & Electrical Design (`R33 = 820 Ω – 1 kΩ`):**
 1. Replace the stock **`R33` (`100 Ω`)** SMD resistor on `SDA` with an **`820 Ω – 1 kΩ`** (1/8 W) resistor (leaving `R28` untouched).
 2. Connect just **2 signal wires** to the ESP32 (which already shares `GND` with the PSU via `J3` Pin 4):
-   - **`GPIO21` (`D21`)** -> `SCL` (`U6` Pin 2 / `R28`)
-   - **`GPIO22` (`D22`)** -> `SDA_MCU` (**the `AT32F421` side of `R33`** — verify with a multimeter in continuity mode that this pad does **NOT** beep with `U6` Pin 3!)
+   - **`GPIO21` (`D21`) / `C3: GPIO5`** -> `SCL` (`U6` Pin 2 / `R28`)
+   - **`GPIO22` (`D22`) / `C3: GPIO6`** -> `SDA_MCU` (**the `AT32F421` side of `R33`** — verify with a multimeter in continuity mode that this pad does **NOT** beep with `U6` Pin 3!)
 3. **How it works electrically:**
    - **At rest (`GPIO22` = Hi-Z):** `AT32F421 <-> TM1650` communicate natively in hardware across `820 Ω` (`V_OL` at `AT32F421` with `4.7 kΩ` pull-up is `0.49 V`, well below `V_IL = 0.99 V`). All 12 physical front-panel buttons work natively even when the ESP32 is **powered off, rebooting, or flashing OTA**.
    - **During a `20 ms` virtual key press:** `tm1650Task` wakes in `< 5 us` via `xTaskNotifyGive`, detects the `0x4F` key-read command (Hamming distance `<= 1` — immune to colliding with `0x48` TM1650 sleep/control frames), and drives `GPIO22` push-pull (`20 mA`, `~30 Ω`) to cleanly override the `TM1650` across the `820 Ω` isolation resistor (`~4 mA` peak, `13 mW` << `125 mW` 1/8 W rating). As soon as the `AT32F421` pauses polling (`>= 8 ms`) to redraw the TFT, the ESP32 immediately switches to the `RELEASE` byte so double-taps are impossible.
