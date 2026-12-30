@@ -108,6 +108,8 @@ The front panel keypad is scanned by a **`TM1650`** (`U6`) over a 2-wire I2C-lik
    - **At rest (`GPIO22` = Hi-Z):** `AT32F421 <-> TM1650` communicate natively in hardware across `820 Ω` (`V_OL` at `AT32F421` against typical `4.7 kΩ – 10 kΩ` on-board pull-ups is `<= 0.49 V`, well below `V_IL = 0.99 V`). All 12 physical front-panel buttons work natively even when the ESP32 is **powered off, rebooting, or flashing OTA**.
    - **During a `20 ms` virtual key press:** `tm1650Task` wakes in `< 5 us` via `xTaskNotifyGive`, detects the `0x4F` key-read command (Hamming distance `<= 1` — immune to colliding with `0x48` TM1650 sleep/control frames), and drives `GPIO22` push-pull (`20 mA`, `~30 Ω`) to cleanly override the `TM1650` across the `820 Ω` isolation resistor (`~4 mA` peak, `13 mW` << `125 mW` 1/8 W rating). As soon as the `AT32F421` pauses polling (`>= 8 ms`) to redraw the TFT, the ESP32 immediately switches to the `RELEASE` byte so double-taps are impossible.
 
+![TM1650 2-Wire Bus Timing & Electrical Override Diagram](docs/images/tm1650_override_timing.png)
+
 **Verified BSIDE I8305 `TM1650` Keycode Map** (`Press = code | 0x40`, `Release = code & ~0x40`):
 
 | Key | Hex Code | Key | Hex Code |
