@@ -11,6 +11,14 @@ Turn a budget **BSIDE I8305** (and compatible eTOMMENS / BSIDE I8-series `TFT-Sh
 
 ---
 
+## Video Walkthrough (YouTube)
+
+[![BSIDE I8305 ESP32 Wi-Fi Mod — Video Walkthrough](docs/images/youtube_thumbnail.jpg)](https://youtu.be/onOd5oXoJfc)
+
+Watch the full 4.5-minute hardware & firmware walkthrough on YouTube: **[https://youtu.be/onOd5oXoJfc](https://youtu.be/onOd5oXoJfc)**
+
+---
+
 ## Live Web UI Preview
 
 ### Control Tab (Unified Live / Deferred Mode & Dual-Index Knobs)
