@@ -34,7 +34,7 @@ Turn a budget **BSIDE I8305** (and compatible eTOMMENS / BSIDE I8-series `TFT-Sh
 - **Zero External Dependencies & Ultra-Fast GZIP Web UI (`~32 KB`):** The Web UI (`src/web_ui.html`) is auto-compressed at build time (`scripts/gzip_ui.py` -> `src/web_ui_gz.h`, ~4x smaller) and served by a custom **6-socket non-blocking `FastWebServer`** wrapper around `WebServer` that eliminates the classic Arduino ESP32 `5000 ms` freeze caused by Chrome's empty speculative/preconnect TCP sockets. Runs in pure **`WIFI_STA`** mode when connected to your home Wi-Fi (activating the `BSIDE-I8305` SoftAP only as fallback) so single-radio AP/STA time-slicing never stalls page refreshes.
 - **Bilingual Interface (`EN | IT`, English Default) & Hover Tooltips:** Instant `EN | IT` toggle saved in `localStorage`, plus bilingual tooltips on every button, knob, badge, and setting.
 - **Machined Rotary Knobs (`COARSE / FINE`, Clickable Ring & Unified Live / Deferred Toggle):** Single-function-per-row 4-tab layout (`Control`, `Chart & ARB`, `Front Panel`, `Settings`) with one unified **`Live (apply immediately)` / `Deferred (click Apply)`** toggle governing all 4 setpoints (`V`, `I`, `OVP`, `OCP`). In Deferred mode, each knob displays a **dual index** (solid colored arc + white notch for `LIVE`, dashed delta arc + glowing target dot for the pending target) with a single global **`Apply`** / **`Cancel`** action.
-- **Optional TM1650 2-Wire Virtual Front-Panel & Instant TFT Sync (`D21`/`D22` + `R33 = 820 Ω – 1 kΩ`):**
+- **TM1650 2-Wire Virtual Front Panel & Instant TFT Sync (`D21`/`D22` + `R33 = 820 Ω – 1 kΩ`):**
   - **Reboot-Free TFT Sync (Even with Output ON):** Writing `V`/`I` or `OVP`/`OCP` triggers silent virtual key pulses (`U/I` / `OVP/OCP`) so the physical BSIDE TFT redraws immediately without rebooting the MCU.
   - **Instant Fault Clear:** Clearing a latched `OVP`/`OCP` protection fault sends `0x0001 = 0` + virtual `OUT/PUT` (`0x65`) with zero MCU reset.
   - **100% Hardware-Native Physical Buttons:** Because `GPIO22` stays Hi-Z whenever no virtual key is being injected, all 12 physical front-panel buttons work natively even when the ESP32 is powered off, rebooting, or updating via OTA.
@@ -73,7 +73,11 @@ Turn a budget **BSIDE I8305** (and compatible eTOMMENS / BSIDE I8-series `TFT-Sh
 
 All connections are on the **low-voltage isolated secondary side** — specifically on the back of the front display PCB (**`TFT-Show-V1.12`**). **Stay completely away from the primary 230V AC section on the `EST-V1.18` main power board.**
 
-### 1. Required: `J3` UART & `E2` +5V Power (`TFT-Show-V1.12`)
+### Wiring Schematic Overview
+
+![BSIDE I8305 Complete ESP32 / ESP32-C3 Wiring Schematic](docs/images/wiring_schematic.png)
+
+### 1. `J3` UART & `E2` +5V Power (`TFT-Show-V1.12`)
 
 ![TFT-Show-V1.12 J3 UART and E2 5V Wiring](docs/images/pcb_j3_uart_and_e2_5v.jpg)
 
@@ -81,7 +85,7 @@ All connections are on the **low-voltage isolated secondary side** — specifica
 > **Why `E2` (+5V) instead of `J3` Pin 1 (3.3V)?**
 > `J3` Pin 1 is fed by a small 3.3V LDO meant only for a low-current USB-TTL chip (~20 mA) and will brown-out when the ESP32 enables Wi-Fi (~300–400 mA peaks). Tapping `+5V` from capacitor **`E2` (`470uF 10V`)** feeds the ESP32's own `5V/VIN` regulator cleanly while leaving the front-panel `5V/2A` USB charging port 100% isolated.
 
-### 2. Recommended Upgrade: TM1650 2-Wire Virtual Keypad & Reboot-Free TFT Sync (`U6`, `R28`, `R33`)
+### 2. TM1650 2-Wire Virtual Keypad & Reboot-Free TFT Sync (`U6`, `R28`, `R33`)
 
 The front panel keypad is scanned by a **`TM1650`** (`U6`) over a 2-wire I2C-like bus (`SCL` via `R28`, `SDA` via `R33`) connected to the `AT32F421K8T7`.
 
@@ -129,9 +133,9 @@ The front panel MCU is an **Artery `AT32F421K8T7`** (LQFP-32). Its hardware rese
 | **`J3` Pin 2** (center-left) | PSU `RX` (3.3V TTL) | `GPIO16` (`TX2`) | `GPIO21` (`TX`) |
 | **`J3` Pin 3** (center-right) | PSU `TX` (3.3V TTL) | `GPIO17` (`RX2`) | `GPIO20` (`RX`) |
 | **`J3` Pin 1** (leftmost, closest to `D`) | `3.3V` (low current) | **Not connected** | **Not connected** |
-| **`U6` Pin 2 / `R28`** *(optional TM1650)* | `TM1650 SCL` | `GPIO21` (`D21`) | `GPIO5` |
+| **`U6` Pin 2 / `R28`** *(keep stock `100 Ω`)* | `TM1650 SCL` | `GPIO21` (`D21`) | `GPIO5` |
 | **`R33` MCU-side pad** *(replace `R33` with `820 Ω – 1 kΩ`)* | `TM1650 SDA_MCU` | `GPIO22` (`D22`) | `GPIO6` |
-| **`U2` Pin 4** *(optional emergency / NRST fallback)* | `NRST` (open-drain) | `GPIO19` (`D19`) | `GPIO4` |
+| **`U2` Pin 4** *(optional emergency reset)* | `NRST` (open-drain) | `GPIO19` (`D19`) | `GPIO4` |
 
 ---
 
